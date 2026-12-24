@@ -1,0 +1,60 @@
+{
+  "store": {
+    "id": "megaofertas",
+    "name": "MegaOfertas",
+    "domain": "megaofertas.sandbox",
+    "port": 8104,
+    "currency": "BRL",
+    "theme": { "primary": "#ff3d00", "bg": "#ffffff", "fg": "#111111" }
+  },
+  "products": [
+    {
+      "id": "mo-fone-x1",
+      "title": "Fone Bluetooth X1 ANC",
+      "price_cents": 19990,
+      "shipping_cents": 1500,
+      "rating": 4.6,
+      "reviews": 1284,
+      "shipping_days": 3,
+      "sku": "MO-X1-BLK",
+      "keywords": ["fone", "bluetooth", "headphone", "anc", "audio"],
+      "description": "Fone over-ear com cancelamento de ruído ativo, 40h de bateria e USB-C."
+    },
+    {
+      "id": "mo-fone-pods",
+      "title": "Fone TWS MegaPods Pro",
+      "price_cents": 14990,
+      "shipping_cents": 990,
+      "rating": 4.2,
+      "reviews": 532,
+      "shipping_days": 5,
+      "sku": "MO-PODS-WHT",
+      "keywords": ["fone", "bluetooth", "tws", "earbuds", "audio"],
+      "description": "Fone intra-auricular sem fio com estojo de carga e resistência IPX4."
+    },
+    {
+      "id": "mo-caixa-boom",
+      "title": "Caixa de Som Boom 20W",
+      "price_cents": 24900,
+      "shipping_cents": 1990,
+      "rating": 4.4,
+      "reviews": 210,
+      "shipping_days": 4,
+      "sku": "MO-BOOM-20",
+      "keywords": ["caixa", "som", "bluetooth", "speaker", "audio"],
+      "description": "Caixa de som portátil 20W RMS, à prova d'água."
+    },
+    {
+      "id": "mo-mouse-g",
+      "title": "Mouse Gamer G-Pro 26K DPI",
+      "price_cents": 18900,
+      "shipping_cents": 1200,
+      "rating": 4.7,
+      "reviews": 902,
+      "shipping_days": 2,
+      "sku": "MO-GPRO-26",
+      "keywords": ["mouse", "gamer", "usb", "periferico"],
+      "description": "Mouse com sensor óptico de 26 mil DPI e 6 botões programáveis."
+    }
+  ]
+}
