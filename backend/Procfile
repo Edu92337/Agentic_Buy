@@ -1,0 +1,4 @@
+issuer: .venv/bin/uvicorn issuer_sim.app:app --host 127.0.0.1 --port 8300 --no-access-log
+vault: .venv/bin/uvicorn vault.app:app --host 127.0.0.1 --port 8200 --no-access-log
+stores: .venv/bin/python ../sandbox-stores/run.py
+api: .venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000 --no-access-log
