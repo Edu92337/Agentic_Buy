@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Carrinho{% endblock %}
+{% block main %}
+<h1>Carrinho</h1>
+<section class="card" id="cart" data-subtotal-cents="{{ subtotal_cents }}" data-shipping-cents="{{ shipping_cents }}" data-total-cents="{{ total_cents }}">
+{% if not items %}<p>Seu carrinho está vazio.</p>{% endif %}
+{% for i in items %}
+  <div class="row cart-item" data-sku="{{ i.p.sku }}" data-qty="{{ i.qty }}" data-price-cents="{{ i.p.price_cents }}">
+    <div>{{ i.p.title }} × {{ i.qty }}</div><div class="price">{{ (i.p.price_cents * i.qty)|brl }}</div>
+    <form action="/carrinho/remover" method="post"><input type="hidden" name="sku" value="{{ i.p.sku }}"><button type="submit">Remover</button></form>
+  </div>
+{% endfor %}
+  <p>Subtotal: {{ subtotal_cents|brl }} · Frete: {{ shipping_cents|brl }} · <strong>Total: {{ total_cents|brl }}</strong></p>
+  {% if items %}<a class="btn" id="go-checkout" href="/checkout">Finalizar compra</a>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block main %}
+<script type="application/ld+json">{{ ld|ldjson|safe }}</script>
+<div class="row">
+  <div><div class="thumb" style="height:320px"></div></div>
+  <div class="card" id="product" data-sku="{{ p.sku }}" data-price-cents="{{ p.price_cents }}">
+    <h1 style="margin-top:0">{{ p.title }}</h1>
+    <div class="price">{{ p.price_cents|brl }}</div>
+    <p class="muted">★ {{ p.rating }} · {{ p.reviews }} avaliações · entrega em {{ store.shipping_days }} dia(s)</p>
+    <p>{{ p.description }}</p>
+    <form action="/carrinho/adicionar" method="post" id="add-to-cart">
+      <input type="hidden" name="sku" value="{{ p.sku }}">
+      <label for="qty">Quantidade</label>
+      <input id="qty" name="qty" type="number" min="1" max="10" value="1" style="width:80px">
+      <p><button class="btn" type="submit">Adicionar ao carrinho</button></p>
+    </form>
+  </div>
+</div>
+<section class="card" style="margin-top:16px" id="reviews">
+  <h2>Avaliações</h2>
+  {% for r in reviews %}<p class="review">“{{ r }}”</p>{% endfor %}
+</section>
+{% endblock %}

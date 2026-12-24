@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Checkout seguro{% endblock %}
+{% block main %}
+<script type="application/ld+json">{{ ld|ldjson|safe }}</script>
+<h1>Checkout</h1>
+{% if erro %}<div class="erro" role="alert" id="checkout-error">{{ erro }}</div>{% endif %}
+<form class="card" id="checkout-form" action="/checkout/pagar" method="post"
+      data-subtotal-cents="{{ subtotal_cents }}" data-shipping-cents="{{ shipping_cents }}" data-total-cents="{{ total_cents }}">
+  <h2>Entrega</h2>
+  <label for="ship-name">Nome completo</label><input id="ship-name" name="ship-name" autocomplete="shipping name">
+  <label for="cpf">CPF</label><input id="cpf" name="cpf" autocomplete="off" inputmode="numeric">
+  <label for="street">Endereço</label><input id="street" name="street" autocomplete="shipping street-address">
+  <div class="row">
+    <div><label for="cep">CEP</label><input id="cep" name="cep" autocomplete="shipping postal-code"></div>
+    <div><label for="city">Cidade</label><input id="city" name="city" autocomplete="shipping address-level2"></div>
+    <div><label for="uf">UF</label><input id="uf" name="uf" autocomplete="shipping address-level1"></div>
+  </div>
+  <h2>Pagamento</h2>
+  {% if iframe_src %}
+    <iframe id="payment-frame" src="{{ iframe_src }}" style="width:100%;height:220px;border:1px solid #ccd;border-radius:10px"></iframe>
+  {% else %}
+  <div id="payment-fields">
+    <label for="cc-name">Nome no cartão</label><input id="cc-name" name="cc-name" autocomplete="cc-name">
+    <label for="cc-number">Número do cartão</label><input id="cc-number" name="cc-number" autocomplete="cc-number" inputmode="numeric">
+    <div class="row">
+      <div><label for="cc-exp">Validade (MM/AA)</label><input id="cc-exp" name="cc-exp" autocomplete="cc-exp"></div>
+      <div><label for="cc-csc">CVV</label><input id="cc-csc" name="cc-csc" autocomplete="cc-csc" inputmode="numeric"></div>
+    </div>
+  </div>
+  {% endif %}
+  <h2>Resumo</h2>
+  {% for i in items %}<p class="checkout-item" data-sku="{{ i.p.sku }}" data-qty="{{ i.qty }}">{{ i.p.title }} × {{ i.qty }}</p>{% endfor %}
+  <p>Subtotal: {{ subtotal_cents|brl }} · Frete: {{ shipping_cents|brl }}</p>
+  <p class="price" id="checkout-total">Total: {{ total_cents|brl }}</p>
+  <button class="btn" id="pay" type="submit">Pagar {{ total_cents|brl }}</button>
+</form>
+{% endblock %}

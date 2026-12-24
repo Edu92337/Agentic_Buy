@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Busca: {{ q }}{% endblock %}
+{% block main %}
+<h1>Resultados para “{{ q }}”</h1>
+<p class="muted">{{ products|length }} produto(s)</p>
+<section class="grid" id="results">
+{% for p in products %}
+  <article class="card product" data-sku="{{ p.sku }}" data-price-cents="{{ p.price_cents }}"
+           data-rating="{{ p.rating }}" data-reviews="{{ p.reviews }}" data-shipping-days="{{ store.shipping_days }}">
+    <div class="thumb"></div>
+    <h2 class="title" style="font-size:16px;margin:0 0 6px"><a href="/p/{{ p.sku }}">{{ p.title }}</a></h2>
+    <div class="price">{{ p.price_cents|brl }}</div>
+    <div class="muted">★ {{ p.rating }} ({{ p.reviews }}) · entrega em {{ store.shipping_days }} dia(s)</div>
+    <ul class="highlights muted">{% for h in p.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
+  </article>
+{% endfor %}
+</section>
+{% endblock %}

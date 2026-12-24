@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Pedido {{ o.order_id }}{% endblock %}
+{% block main %}
+<script type="application/ld+json">{{ ld|ldjson|safe }}</script>
+<section class="card" id="confirmation" data-order-id="{{ o.order_id }}" data-total-cents="{{ o.total_cents }}" data-eta-days="{{ o.eta_days }}">
+  <h1>Pedido confirmado ✔</h1>
+  <p>Número do pedido: <strong>{{ o.order_id }}</strong></p>
+  <p>Total pago: {{ o.total_cents|brl }}</p>
+  <p>Entrega estimada: {{ o.eta_days }} dia(s) úteis</p>
+</section>
+{% endblock %}

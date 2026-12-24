@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ store.name }}{% endblock %} · {{ store.name }}</title>
+<style>
+  :root { --h: {{ store.hue }}; --bg: hsl(var(--h) 30% 97%); --ink: hsl(var(--h) 30% 12%); --acc: hsl(var(--h) 70% 42%); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display:flex; align-items:center; gap:16px; padding: 14px 28px; background: var(--ink); color: white; }
+  header .logo { font-weight: 800; letter-spacing: .5px; font-size: 20px; }
+  header form { flex: 1; display:flex; gap:8px; }
+  header input { flex:1; padding: 8px 12px; border-radius: 8px; border: 0; }
+  header a { color: white; text-decoration: none; }
+  main { max-width: 1040px; margin: 24px auto; padding: 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .card { background: white; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .thumb { height: 120px; border-radius: 10px; background: linear-gradient(135deg, hsl(var(--h) 70% 60%), hsl(calc(var(--h) + 60) 70% 55%)); margin-bottom: 10px; }
+  .price { font-size: 20px; font-weight: 700; color: var(--acc); }
+  .btn { display:inline-block; background: var(--acc); color: white; border: 0; padding: 10px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  label { display:block; margin: 8px 0 2px; font-size: 13px; opacity: .8; }
+  input[type=text], input:not([type]) { width: 100%; padding: 8px 10px; border: 1px solid #ccd; border-radius: 8px; }
+  .row { display:flex; gap: 12px; } .row > div { flex: 1; }
+  .muted { opacity: .65; font-size: 13px; }
+  .erro { background: #fde8e8; color: #8a1c1c; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; }
+  footer { text-align:center; padding: 30px; opacity:.5; font-size: 12px; }
+</style>
+</head>
+<body data-store="{{ store.id }}" data-page="{{ page }}">
+<header>
+  <a class="logo" href="/busca">{{ store.name }}</a>
+  <form action="/busca" method="get"><input name="q" placeholder="Buscar produtos" aria-label="Buscar"></form>
+  <a href="/carrinho">Carrinho</a>
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer>{{ store.name }} · loja sandbox de testes do Agentic Buy · nenhum produto real é vendido</footer>
+</body>
+</html>

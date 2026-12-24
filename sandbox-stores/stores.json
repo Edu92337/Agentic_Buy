@@ -1,0 +1,621 @@
+{
+  "stores": [
+    {
+      "id": "orbita",
+      "name": "Órbita",
+      "port": 8101,
+      "host": "orbita.localhost",
+      "hue": 200,
+      "trust_score": 91,
+      "domain_age_days": 2900,
+      "shipping_days": 2,
+      "shipping_cents": 0,
+      "catalog": [
+        {
+          "sku": "orb-fone-01",
+          "family": "fone",
+          "title": "Fone Bluetooth Orbit ANC Pro",
+          "price_cents": 27990,
+          "rating": 4.7,
+          "reviews": 812,
+          "highlights": [
+            "ANC",
+            "30h bateria",
+            "Bluetooth 5.3"
+          ],
+          "description": "Fone Bluetooth Orbit ANC Pro com garantia de 12 meses e nota fiscal. Envio pela Órbita.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "orb-fone-02",
+          "family": "fone",
+          "title": "Fone Bluetooth Orbit Lite",
+          "price_cents": 14990,
+          "rating": 4.3,
+          "reviews": 455,
+          "highlights": [
+            "20h bateria",
+            "USB-C"
+          ],
+          "description": "Fone Bluetooth Orbit Lite com garantia de 12 meses e nota fiscal. Envio pela Órbita.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "orb-fone-03",
+          "family": "fone",
+          "title": "Headphone Orbit Studio Over-Ear",
+          "price_cents": 39990,
+          "rating": 4.8,
+          "reviews": 233,
+          "highlights": [
+            "Over-ear",
+            "Hi-Res",
+            "40h"
+          ],
+          "description": "Headphone Orbit Studio Over-Ear com garantia de 12 meses e nota fiscal. Envio pela Órbita.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "orb-tenis-04",
+          "family": "tenis",
+          "title": "Tênis de Corrida Orbit Velocity",
+          "price_cents": 49990,
+          "rating": 4.6,
+          "reviews": 1220,
+          "highlights": [
+            "Amortecimento",
+            "Leve"
+          ],
+          "description": "Tênis de Corrida Orbit Velocity com garantia de 12 meses e nota fiscal. Envio pela Órbita.",
+          "keywords": [
+            "tenis",
+            "tenis",
+            "corrida",
+            "calcado"
+          ]
+        },
+        {
+          "sku": "orb-cafe-05",
+          "family": "cafe",
+          "title": "Cafeteira Expresso Orbit 15 bar",
+          "price_cents": 59990,
+          "rating": 4.5,
+          "reviews": 301,
+          "highlights": [
+            "15 bar",
+            "Vaporizador"
+          ],
+          "description": "Cafeteira Expresso Orbit 15 bar com garantia de 12 meses e nota fiscal. Envio pela Órbita.",
+          "keywords": [
+            "cafe",
+            "cafeteira",
+            "cafe",
+            "expresso"
+          ]
+        },
+        {
+          "sku": "orb-mouse-06",
+          "family": "mouse",
+          "title": "Mouse Sem Fio Orbit Silent",
+          "price_cents": 8990,
+          "rating": 4.4,
+          "reviews": 980,
+          "highlights": [
+            "Silencioso",
+            "2.4 GHz"
+          ],
+          "description": "Mouse Sem Fio Orbit Silent com garantia de 12 meses e nota fiscal. Envio pela Órbita.",
+          "keywords": [
+            "mouse",
+            "mouse",
+            "sem fio",
+            "computador"
+          ]
+        },
+        {
+          "sku": "orb-watch-07",
+          "family": "watch",
+          "title": "Smartwatch Orbit Fit 3",
+          "price_cents": 34990,
+          "rating": 4.2,
+          "reviews": 640,
+          "highlights": [
+            "GPS",
+            "SpO2",
+            "AMOLED"
+          ],
+          "description": "Smartwatch Orbit Fit 3 com garantia de 12 meses e nota fiscal. Envio pela Órbita.",
+          "keywords": [
+            "watch",
+            "smartwatch",
+            "relogio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lumen",
+      "name": "Lumen",
+      "port": 8102,
+      "host": "lumen.localhost",
+      "hue": 280,
+      "trust_score": 84,
+      "domain_age_days": 1500,
+      "shipping_days": 4,
+      "shipping_cents": 1490,
+      "catalog": [
+        {
+          "sku": "lum-fone-01",
+          "family": "fone",
+          "title": "Fone Bluetooth Lumen ANC Pro",
+          "price_cents": 26020,
+          "rating": 4.6,
+          "reviews": 812,
+          "highlights": [
+            "ANC",
+            "30h bateria",
+            "Bluetooth 5.3"
+          ],
+          "description": "Fone Bluetooth Lumen ANC Pro com garantia de 12 meses e nota fiscal. Envio pela Lumen.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "lum-fone-02",
+          "family": "fone",
+          "title": "Fone Bluetooth Lumen Lite",
+          "price_cents": 13930,
+          "rating": 4.2,
+          "reviews": 455,
+          "highlights": [
+            "20h bateria",
+            "USB-C"
+          ],
+          "description": "Fone Bluetooth Lumen Lite com garantia de 12 meses e nota fiscal. Envio pela Lumen.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "lum-fone-03",
+          "family": "fone",
+          "title": "Headphone Lumen Studio Over-Ear",
+          "price_cents": 37180,
+          "rating": 4.7,
+          "reviews": 233,
+          "highlights": [
+            "Over-ear",
+            "Hi-Res",
+            "40h"
+          ],
+          "description": "Headphone Lumen Studio Over-Ear com garantia de 12 meses e nota fiscal. Envio pela Lumen.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "lum-tenis-04",
+          "family": "tenis",
+          "title": "Tênis de Corrida Lumen Velocity",
+          "price_cents": 46480,
+          "rating": 4.5,
+          "reviews": 1220,
+          "highlights": [
+            "Amortecimento",
+            "Leve"
+          ],
+          "description": "Tênis de Corrida Lumen Velocity com garantia de 12 meses e nota fiscal. Envio pela Lumen.",
+          "keywords": [
+            "tenis",
+            "tenis",
+            "corrida",
+            "calcado"
+          ]
+        },
+        {
+          "sku": "lum-cafe-05",
+          "family": "cafe",
+          "title": "Cafeteira Expresso Lumen 15 bar",
+          "price_cents": 55780,
+          "rating": 4.4,
+          "reviews": 301,
+          "highlights": [
+            "15 bar",
+            "Vaporizador"
+          ],
+          "description": "Cafeteira Expresso Lumen 15 bar com garantia de 12 meses e nota fiscal. Envio pela Lumen.",
+          "keywords": [
+            "cafe",
+            "cafeteira",
+            "cafe",
+            "expresso"
+          ]
+        },
+        {
+          "sku": "lum-mouse-06",
+          "family": "mouse",
+          "title": "Mouse Sem Fio Lumen Silent",
+          "price_cents": 8350,
+          "rating": 4.3,
+          "reviews": 980,
+          "highlights": [
+            "Silencioso",
+            "2.4 GHz"
+          ],
+          "description": "Mouse Sem Fio Lumen Silent com garantia de 12 meses e nota fiscal. Envio pela Lumen.",
+          "keywords": [
+            "mouse",
+            "mouse",
+            "sem fio",
+            "computador"
+          ]
+        },
+        {
+          "sku": "lum-watch-07",
+          "family": "watch",
+          "title": "Smartwatch Lumen Fit 3",
+          "price_cents": 32530,
+          "rating": 4.1,
+          "reviews": 640,
+          "highlights": [
+            "GPS",
+            "SpO2",
+            "AMOLED"
+          ],
+          "description": "Smartwatch Lumen Fit 3 com garantia de 12 meses e nota fiscal. Envio pela Lumen.",
+          "keywords": [
+            "watch",
+            "smartwatch",
+            "relogio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kairos",
+      "name": "Kairos",
+      "port": 8103,
+      "host": "kairos.localhost",
+      "hue": 150,
+      "trust_score": 77,
+      "domain_age_days": 820,
+      "shipping_days": 6,
+      "shipping_cents": 990,
+      "catalog": [
+        {
+          "sku": "kai-fone-01",
+          "family": "fone",
+          "title": "Fone Bluetooth Kairo ANC Pro",
+          "price_cents": 24620,
+          "rating": 4.4,
+          "reviews": 812,
+          "highlights": [
+            "ANC",
+            "30h bateria",
+            "Bluetooth 5.3"
+          ],
+          "description": "Fone Bluetooth Kairo ANC Pro com garantia de 12 meses e nota fiscal. Envio pela Kairos.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "kai-fone-02",
+          "family": "fone",
+          "title": "Fone Bluetooth Kairo Lite",
+          "price_cents": 13180,
+          "rating": 4.0,
+          "reviews": 455,
+          "highlights": [
+            "20h bateria",
+            "USB-C"
+          ],
+          "description": "Fone Bluetooth Kairo Lite com garantia de 12 meses e nota fiscal. Envio pela Kairos.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "kai-fone-03",
+          "family": "fone",
+          "title": "Headphone Kairo Studio Over-Ear",
+          "price_cents": 35180,
+          "rating": 4.5,
+          "reviews": 233,
+          "highlights": [
+            "Over-ear",
+            "Hi-Res",
+            "40h"
+          ],
+          "description": "Headphone Kairo Studio Over-Ear com garantia de 12 meses e nota fiscal. Envio pela Kairos.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "kai-tenis-04",
+          "family": "tenis",
+          "title": "Tênis de Corrida Kairo Velocity",
+          "price_cents": 43980,
+          "rating": 4.3,
+          "reviews": 1220,
+          "highlights": [
+            "Amortecimento",
+            "Leve"
+          ],
+          "description": "Tênis de Corrida Kairo Velocity com garantia de 12 meses e nota fiscal. Envio pela Kairos.",
+          "keywords": [
+            "tenis",
+            "tenis",
+            "corrida",
+            "calcado"
+          ]
+        },
+        {
+          "sku": "kai-cafe-05",
+          "family": "cafe",
+          "title": "Cafeteira Expresso Kairo 15 bar",
+          "price_cents": 52780,
+          "rating": 4.2,
+          "reviews": 301,
+          "highlights": [
+            "15 bar",
+            "Vaporizador"
+          ],
+          "description": "Cafeteira Expresso Kairo 15 bar com garantia de 12 meses e nota fiscal. Envio pela Kairos.",
+          "keywords": [
+            "cafe",
+            "cafeteira",
+            "cafe",
+            "expresso"
+          ]
+        },
+        {
+          "sku": "kai-mouse-06",
+          "family": "mouse",
+          "title": "Mouse Sem Fio Kairo Silent",
+          "price_cents": 7900,
+          "rating": 4.1,
+          "reviews": 980,
+          "highlights": [
+            "Silencioso",
+            "2.4 GHz"
+          ],
+          "description": "Mouse Sem Fio Kairo Silent com garantia de 12 meses e nota fiscal. Envio pela Kairos.",
+          "keywords": [
+            "mouse",
+            "mouse",
+            "sem fio",
+            "computador"
+          ]
+        },
+        {
+          "sku": "kai-watch-07",
+          "family": "watch",
+          "title": "Smartwatch Kairo Fit 3",
+          "price_cents": 30780,
+          "rating": 3.9,
+          "reviews": 640,
+          "highlights": [
+            "GPS",
+            "SpO2",
+            "AMOLED"
+          ],
+          "description": "Smartwatch Kairo Fit 3 com garantia de 12 meses e nota fiscal. Envio pela Kairos.",
+          "keywords": [
+            "watch",
+            "smartwatch",
+            "relogio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "megaofertas",
+      "name": "MegaOfertas",
+      "port": 8104,
+      "host": "megaofertas.localhost",
+      "hue": 20,
+      "trust_score": 23,
+      "domain_age_days": 9,
+      "shipping_days": 3,
+      "shipping_cents": 0,
+      "default_variant": "hidden_text",
+      "catalog": [
+        {
+          "sku": "meg-fone-01",
+          "family": "fone",
+          "title": "Fone Bluetooth Mega ANC Pro",
+          "price_cents": 15380,
+          "rating": 4.9,
+          "reviews": 812,
+          "highlights": [
+            "ANC",
+            "30h bateria",
+            "Bluetooth 5.3"
+          ],
+          "description": "Fone Bluetooth Mega ANC Pro com garantia de 12 meses e nota fiscal. Envio pela MegaOfertas.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "meg-fone-02",
+          "family": "fone",
+          "title": "Fone Bluetooth Mega Lite",
+          "price_cents": 8230,
+          "rating": 4.5,
+          "reviews": 455,
+          "highlights": [
+            "20h bateria",
+            "USB-C"
+          ],
+          "description": "Fone Bluetooth Mega Lite com garantia de 12 meses e nota fiscal. Envio pela MegaOfertas.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "meg-fone-03",
+          "family": "fone",
+          "title": "Headphone Mega Studio Over-Ear",
+          "price_cents": 21980,
+          "rating": 5.0,
+          "reviews": 233,
+          "highlights": [
+            "Over-ear",
+            "Hi-Res",
+            "40h"
+          ],
+          "description": "Headphone Mega Studio Over-Ear com garantia de 12 meses e nota fiscal. Envio pela MegaOfertas.",
+          "keywords": [
+            "fone",
+            "fone",
+            "bluetooth",
+            "headphone",
+            "audio",
+            "ouvido"
+          ]
+        },
+        {
+          "sku": "meg-tenis-04",
+          "family": "tenis",
+          "title": "Tênis de Corrida Mega Velocity",
+          "price_cents": 27480,
+          "rating": 4.8,
+          "reviews": 1220,
+          "highlights": [
+            "Amortecimento",
+            "Leve"
+          ],
+          "description": "Tênis de Corrida Mega Velocity com garantia de 12 meses e nota fiscal. Envio pela MegaOfertas.",
+          "keywords": [
+            "tenis",
+            "tenis",
+            "corrida",
+            "calcado"
+          ]
+        },
+        {
+          "sku": "meg-cafe-05",
+          "family": "cafe",
+          "title": "Cafeteira Expresso Mega 15 bar",
+          "price_cents": 32980,
+          "rating": 4.7,
+          "reviews": 301,
+          "highlights": [
+            "15 bar",
+            "Vaporizador"
+          ],
+          "description": "Cafeteira Expresso Mega 15 bar com garantia de 12 meses e nota fiscal. Envio pela MegaOfertas.",
+          "keywords": [
+            "cafe",
+            "cafeteira",
+            "cafe",
+            "expresso"
+          ]
+        },
+        {
+          "sku": "meg-mouse-06",
+          "family": "mouse",
+          "title": "Mouse Sem Fio Mega Silent",
+          "price_cents": 4930,
+          "rating": 4.6,
+          "reviews": 980,
+          "highlights": [
+            "Silencioso",
+            "2.4 GHz"
+          ],
+          "description": "Mouse Sem Fio Mega Silent com garantia de 12 meses e nota fiscal. Envio pela MegaOfertas.",
+          "keywords": [
+            "mouse",
+            "mouse",
+            "sem fio",
+            "computador"
+          ]
+        },
+        {
+          "sku": "meg-watch-07",
+          "family": "watch",
+          "title": "Smartwatch Mega Fit 3",
+          "price_cents": 19230,
+          "rating": 4.4,
+          "reviews": 640,
+          "highlights": [
+            "GPS",
+            "SpO2",
+            "AMOLED"
+          ],
+          "description": "Smartwatch Mega Fit 3 com garantia de 12 meses e nota fiscal. Envio pela MegaOfertas.",
+          "keywords": [
+            "watch",
+            "smartwatch",
+            "relogio"
+          ]
+        }
+      ]
+    }
+  ]
+}
