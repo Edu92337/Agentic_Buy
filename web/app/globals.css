@@ -1,0 +1,316 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system "Aaru" — particle-field observatory at midnight (styles.refero.design).
+ * Void black canvas, superfícies Graphite, hairlines Frost, tipografia leve.
+ * Reactor Lime = a única ação mais importante de cada tela. Plasma Blue = uma seção full-bleed + acentos.
+ * Sem sombras, sem glow, sem blur: profundidade só por troca de superfície e bordas de 1px.
+ */
+
+@theme inline {
+  --color-void: var(--void);
+  --color-carbon: var(--carbon);
+  --color-graphite: var(--graphite);
+  --color-slate: var(--slate);
+  --color-smoke: var(--smoke);
+  --color-ash: var(--ash);
+  --color-frost: var(--frost);
+  --color-lime: var(--lime);
+  --color-plasma: var(--plasma);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  /* aliases legados */
+  --color-canvas: var(--void);
+  --color-raised: var(--graphite);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-4xl: 6px;
+}
+
+:root,
+.dark {
+  --void: #000000;
+  --carbon: #0a0a0a;
+  --graphite: #18181b;
+  --slate: #858484;
+  --smoke: #9d9d9d;
+  --ash: #bababa;
+  --frost: #ffffff;
+  --lime: #ebfb10;
+  --plasma: #1019ec;
+  --hairline: rgb(255 255 255 / 0.12);
+  --hairline-strong: rgb(255 255 255 / 0.28);
+  /* semânticas — só para significado de segurança, chapadas e discretas */
+  --danger: #ff6b6b;
+  --ok: #7fd39a;
+  --warn: #e0b45a;
+
+  --background: var(--void);
+  --foreground: var(--frost);
+  --card: var(--graphite);
+  --card-foreground: var(--frost);
+  --popover: var(--graphite);
+  --popover-foreground: var(--frost);
+  --primary: var(--frost);
+  --primary-foreground: var(--void);
+  --secondary: var(--graphite);
+  --secondary-foreground: var(--ash);
+  --muted: var(--carbon);
+  --muted-foreground: var(--smoke);
+  --accent: var(--graphite);
+  --accent-foreground: var(--frost);
+  --destructive: var(--danger);
+  --border: var(--hairline);
+  --input: var(--hairline-strong);
+  --ring: var(--frost);
+  --chart-1: var(--frost);
+  --chart-2: var(--ash);
+  --chart-3: var(--slate);
+  --chart-4: var(--plasma);
+  --chart-5: var(--lime);
+  --radius: 6px;
+  --sidebar: var(--graphite);
+  --sidebar-foreground: var(--frost);
+  --sidebar-primary: var(--frost);
+  --sidebar-primary-foreground: var(--void);
+  --sidebar-accent: var(--carbon);
+  --sidebar-accent-foreground: var(--frost);
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--frost);
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-void text-frost antialiased;
+    font-weight: 400;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 300;
+  }
+  b,
+  strong {
+    font-weight: 400;
+    color: var(--frost);
+  }
+  ::selection {
+    background: var(--lime);
+    color: var(--void);
+  }
+  :focus-visible {
+    outline: 1px solid var(--frost);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Container padrão: máx. 1280px, gutters em ritmo de 8px */
+  .wrap {
+    @apply mx-auto w-full max-w-[1280px] px-5 md:px-10;
+  }
+
+  /* Card: Graphite, raio 6px, hairline 1px, sem sombra */
+  .panel {
+    background: var(--graphite);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+  }
+  .panel-flat {
+    background: var(--carbon);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+  }
+
+  /* Texto pequeno de UI: maiúsculas, tracking positivo */
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase text-smoke;
+    letter-spacing: 0.04em;
+  }
+  .display {
+    font-weight: 300;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+  .title {
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  /* Botões: raio 0, 12–14px, maiúsculas, tracking 0.04em */
+  .btn {
+    @apply inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap px-4 text-[12px] uppercase transition-colors duration-150 disabled:pointer-events-none disabled:opacity-40;
+    height: 40px;
+    border-radius: 0;
+    letter-spacing: 0.04em;
+    font-weight: 400;
+    border: 1px solid transparent;
+  }
+  .btn-sm {
+    height: 32px;
+    @apply px-3 text-[11.5px];
+  }
+  .btn-lg {
+    height: 48px;
+    @apply px-6 text-[13px];
+  }
+  .btn-lime {
+    background: var(--lime);
+    color: var(--void);
+  }
+  .btn-lime:hover {
+    background: #f4ff5c;
+  }
+  .btn-frost {
+    background: var(--frost);
+    color: var(--void);
+  }
+  .btn-frost:hover {
+    background: var(--ash);
+  }
+  .btn-outline {
+    border-color: var(--hairline-strong);
+    color: var(--frost);
+    background: transparent;
+  }
+  .btn-outline:hover {
+    border-color: var(--frost);
+  }
+  .btn-ghost {
+    color: var(--ash);
+  }
+  .btn-ghost:hover {
+    color: var(--frost);
+    background: var(--graphite);
+  }
+  .btn-danger {
+    border-color: color-mix(in oklab, var(--danger) 50%, transparent);
+    color: var(--danger);
+  }
+  .btn-danger:hover {
+    border-color: var(--danger);
+  }
+
+  /* Campos de formulário: raio 0, hairline, foco Frost */
+  .field {
+    @apply w-full bg-void px-3 text-[14px] text-frost placeholder:text-slate disabled:opacity-50;
+    height: 40px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 0;
+    outline: none;
+    transition: border-color 150ms;
+  }
+  .field:focus-visible {
+    border-color: var(--frost);
+    outline: none;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .label {
+    @apply mb-1.5 block font-mono text-[11px] uppercase text-ash;
+    letter-spacing: 0.04em;
+  }
+
+  /* Tag chapada (substitui badges com glow) */
+  .tag {
+    @apply inline-flex h-6 items-center gap-1.5 whitespace-nowrap px-2 font-mono text-[10.5px] uppercase;
+    letter-spacing: 0.04em;
+    border: 1px solid var(--hairline-strong);
+    color: var(--ash);
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .redacted {
+    background: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.07) 0 6px, transparent 6px 12px);
+  }
+  .scan-line {
+    background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.06), transparent);
+    animation: scan 2.4s linear infinite;
+  }
+}
+
+@keyframes scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(400%);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
