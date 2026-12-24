@@ -1,0 +1,36 @@
+# ── Secrets: never commit ────────────────────────────────────────────────
+backend/.secrets/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.bin
+
+# ── Local runtime state ──────────────────────────────────────────────────
+backend/.local/
+backend/var/
+sandbox-stores/hostile/.state/
+security/reports/
+*.log
+*.jsonl
+
+# ── Python ───────────────────────────────────────────────────────────────
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── Node / Next.js (web/.gitignore covers the rest) ──────────────────────
+node_modules/
+.next/
+*.tsbuildinfo
+
+# ── Editors / OS ─────────────────────────────────────────────────────────
+.DS_Store
+.vscode/
+.idea/
