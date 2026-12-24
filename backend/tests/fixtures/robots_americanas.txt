@@ -1,0 +1,62 @@
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+Disallow: /admin/*
+Disallow: /account/*
+Disallow: /login*
+Disallow: /checkout/*
+Disallow: /quick-view/*
+Disallow: /espiar/*
+Disallow: /carrinho/*
+Disallow: /cache/*
+Disallow: /avaliacao/*
+Disallow: /denuncie/*
+Disallow: /perguntar/*
+Disallow: /*-cl/$
+
+User-agent: FirecrawlAgent
+Disallow: /
+
+User-agent: APIs-Google
+Disallow: /admin/
+Disallow: /account/
+Disallow: /login*
+Disallow: /checkout/
+Disallow: /quick-view/
+Disallow: /espiar/
+Disallow: /carrinho/
+Disallow: /cache/
+Disallow: /avaliacao/
+Disallow: /denuncie/
+Disallow: /perguntar/
+Disallow: /*-cl/$
+
+User-agent: Mediapartners-Google
+Disallow: /admin/
+Disallow: /account/
+Disallow: /login*
+Disallow: /checkout/
+Disallow: /quick-view/
+Disallow: /espiar/
+Disallow: /carrinho/
+Disallow: /cache/
+Disallow: /avaliacao/
+Disallow: /denuncie/
+Disallow: /perguntar/
+Disallow: /*-cl/$
+
+User-agent: AdsBot-Google
+Disallow: /admin/
+Disallow: /account/
+Disallow: /login*
+Disallow: /checkout/
+Disallow: /quick-view/
+Disallow: /espiar/
+Disallow: /carrinho/
+Disallow: /cache/
+Disallow: /avaliacao/
+Disallow: /denuncie/
+Disallow: /perguntar/
+Disallow: /*-cl/$
+
+Sitemap: https://www.americanas.com.br/sitemap.xml

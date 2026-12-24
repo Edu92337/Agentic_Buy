@@ -1,0 +1,105 @@
+# Arquivo robots.txt otimizado para Buscape
+# Ultima atualizacao: Maio de 2026
+
+# Endereco dos Sitemaps (Com espacamento correto)
+Sitemap: https://www.buscape.com.br/sitemap/categories/index.xml.gz
+Sitemap: https://www.buscape.com.br/sitemap/searches/index.xml.gz
+Sitemap: https://www.buscape.com.br/sitemap/landing-pages/sitemap.xml.gz
+Sitemap: https://www.buscape.com.br/sitemap/sellers/sitemap.xml.gz
+Sitemap: https://www.buscape.com.br/sitemap/articles/index.xml.gz
+Sitemap: https://www.buscape.com.br/sitemap_cat/sitemap_busca_is.xml
+
+# Regras unificadas para todos os rastreadores padrao
+User-agent: *
+# Permissoes especificas
+Allow: /*?_lc=
+Allow: /ais/_next/static/*
+Allow: /psc/*/*/*
+Allow: /cupom-de-desconto/loja
+Allow: /cupom-de-desconto/*/*/*/*
+
+# Areas privadas e bloqueios
+Disallow: /ajax/tracker
+Disallow: /ajax/pricealert
+Disallow: /ajax/ajaxservice
+Disallow: /dynamic-resource/*
+Disallow: /static/js/za.js
+Disallow: /zpgo
+Disallow: /responsive/*
+Disallow: /perguntar-aos-amigos/*
+Disallow: /lead*
+Disallow: *unavailable
+Disallow: *onlyBestDeals
+Disallow: */loja
+Disallow: /*highlightedItemID=*
+Disallow: *?onlyEditorPick=
+Disallow: *?viewSimilar=
+Disallow: /*/compare
+Disallow: *?q=
+Disallow: /order-info/*
+Disallow: /conta/*
+Disallow: /meus-pedidos/*
+
+
+# Googlebot para imagens 
+User-agent: Googlebot-Image
+Allow: /images/
+Allow: /img/
+Disallow: /ajax/
+Disallow: /conta/
+
+# Regras para AdsBot do Google
+User-agent: AdsBot-Google
+Allow: /lead*?*pla=
+
+# Regras para Bing
+User-agent: Bingbot
+Crawl-delay: 1
+Allow: /lead*?*pla=
+
+# Regras para Yahoo 
+User-agent: Slurp
+Crawl-delay: 2
+Disallow: /lead*
+Disallow: /ajax/
+Disallow: /conta/*
+Disallow: /meus-pedidos/*
+Disallow: /search*
+
+# Regras para DuckDuckGo 
+User-agent: DuckDuckBot
+Disallow: /lead*
+Disallow: /ajax/
+Disallow: /conta/
+Disallow: /meus-pedidos/
+
+# [NOVO] Bloqueio de Scrapers de Inteligencia Artificial (Protecao de Dados)
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Google-Extended
+User-agent: PerplexityBot
+User-agent: Anthropic-AI
+User-agent: Amazonbot
+Disallow: /
+
+# Bots nocivos, de SPAM ou SPY bloqueados completamente 
+User-agent: YandexBot
+User-agent: PiplBot 
+User-agent: Cliqzbot 
+User-agent: ExaBot
+User-agent: Coccocbot
+User-agent: Bleriot 
+User-agent: kazbtbot
+User-agent: startmebot
+User-agent: SurdotlyBot
+User-agent: Discordbot
+User-agent: bbot
+User-agent: chimebot
+# Bots de SEO tecnico com carga excessiva
+User-agent: rogerbot
+User-agent: AhrefsBot
+User-agent: MJ12bot
+Disallow: /
