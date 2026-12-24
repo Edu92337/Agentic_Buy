@@ -1,0 +1,15 @@
+# Suíte de testes/segurança (Python 3.11). Instalar: make tests-venv
+pytest>=9
+pytest-timeout>=2.3
+httpx>=0.28
+jsonschema>=4.23
+playwright>=1.50
+fastapi>=0.115      # servidor de fixtures hostis (sandbox-stores/hostile)
+uvicorn>=0.32
+python-multipart>=0.0.20  # formulários da loja hostil
+jinja2>=3.1           # importar o app das lojas sandbox do back-end nos testes do plugin
+beautifulsoup4>=4.12 # sanitizer do back-end em processo (tests/redteam/test_sanitizer_vs_fixtures.py)
+# pillow: só para regenerar o PNG (sandbox-stores/hostile/assets/make_assets.py); instale sob demanda — o PNG é versionado
+cryptography>=44    # autenticador WebAuthn em software + propriedades AES-GCM
+cbor2>=5.6
+psycopg[binary]>=3.2
