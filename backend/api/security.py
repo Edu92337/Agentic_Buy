@@ -63,10 +63,10 @@ def clear_session_cookies(resp: Response) -> None:
 def current(request: Request) -> Principal:
     token = request.cookies.get(SESSION_COOKIE)
     if not token or len(token) > 100:
-        raise ApiError(401, "unauthenticated", "Faça login para continuar.")
+        raise ApiError(401, "unauthenticated", "Sign in to continue.")
     row = repo.lookup_session(token)
     if row is None:
-        raise ApiError(401, "unauthenticated", "Sessão expirada. Faça login novamente.")
+        raise ApiError(401, "unauthenticated", "Session expired. Please sign in again.")
     return Principal(user_id=str(row["user_id"]), token=token, last_webauthn_at=row["last_webauthn_at"])
 
 
@@ -116,18 +116,18 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         sess = request.cookies.get(SESSION_COOKIE, "")
         if not BUCKETS.take(f"ip:{ip}:{group}", rate, burst) or (
                 sess and not BUCKETS.take(f"s:{sess[:16]}:{group}", rate, burst)):
-            return error_response(429, "rate_limited", "Muitas requisições. Aguarde um instante.")
+            return error_response(429, "rate_limited", "Too many requests. Please wait a moment.")
         if request.method in MUTATING:
             origin = request.headers.get("origin")
             if origin and origin not in s.allowed_origins:
-                return error_response(403, "bad_origin", "Origem não permitida.")
+                return error_response(403, "bad_origin", "Origin not allowed.")
             cookie = request.cookies.get(CSRF_COOKIE, "")
             header = request.headers.get(CSRF_HEADER, "")
             if not cookie or not header or not hmac.compare_digest(cookie, header):
-                return error_response(403, "csrf", "Token CSRF ausente ou inválido.")
+                return error_response(403, "csrf", "Missing or invalid CSRF token.")
             ctype = request.headers.get("content-type", "")
             if int(request.headers.get("content-length") or 0) > 64_000:
-                return error_response(413, "too_large", "Requisição grande demais.")
+                return error_response(413, "too_large", "Request too large.")
             if request.headers.get("content-length", "0") not in {"0", ""} and "application/json" not in ctype:
                 return error_response(415, "unsupported_media_type", "Use application/json.")
         try:
@@ -135,7 +135,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         except ApiError as exc:
             resp = error_response(exc.status, exc.code, exc.message)
         except DatabaseUnavailable:
-            resp = error_response(503, "db_unavailable", "Banco de dados indisponível.")
+            resp = error_response(503, "db_unavailable", "Database unavailable.")
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("X-Frame-Options", "DENY")
         resp.headers.setdefault("Referrer-Policy", "no-referrer")
@@ -146,7 +146,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
 
 def require_step_up(p: Principal) -> None:
     if not p.stepped_up():
-        raise ApiError(403, "step_up_required", "Confirme com sua passkey (últimos 5 minutos) para alterar políticas.")
+        raise ApiError(403, "step_up_required", "Confirm with your passkey (within the last 5 minutes) to change policies.")
 
 
 def as_http(exc: HTTPException) -> dict[str, Any]:

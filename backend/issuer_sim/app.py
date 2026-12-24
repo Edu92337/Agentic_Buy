@@ -243,7 +243,7 @@ async def card_status(card_id: str, request: Request) -> dict[str, object]:
 
 @app.exception_handler(ValidationError)
 async def _invalid(_: Request, exc: ValidationError) -> JSONResponse:
-    return JSONResponse({"error": "invalid_request", "message": "Requisição inválida."}, status_code=400)
+    return JSONResponse({"error": "invalid_request", "message": "Invalid request."}, status_code=400)
 
 
 @app.exception_handler(Exception)

@@ -103,21 +103,54 @@ def claude_request_params(base: dict[str, Any]) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------- scripted backend
-_BUDGET = re.compile(r"(?:at[eé]|abaixo de|max(?:imo)?|<=?)\s*r?\$?\s*([\d.]+(?:,\d{1,2})?)", re.I)
+_BUDGET = re.compile(r"(?:at[eé]|abaixo de|max(?:imo)?|under|below|less than|up to|<=?)\s*r?\$?\s*"
+                     r"(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)", re.I)
 _STOP = {"um", "uma", "uns", "umas", "quero", "queria", "preciso", "comprar", "compre", "busque", "procure",
          "encontre", "por", "favor", "para", "pra", "mim", "me", "o", "a", "os", "as", "de", "do", "da", "com",
          "ate", "até", "r", "reais", "barato", "barata", "bom", "boa", "melhor", "algum", "alguma", "e", "que", "seja",
          "preço", "preco", "precos", "preços", "valor", "custo", "beneficio", "benefício", "oferta", "promoção",
-         "promocao", "gostaria", "achar", "acha", "ache", "no", "na", "em", "bem", "mais", "menor"}
+         "promocao", "gostaria", "achar", "acha", "ache", "no", "na", "em", "bem", "mais", "menor",
+         # English
+         "i", "want", "need", "would", "like", "to", "buy", "find", "get", "search", "for", "look", "looking", "an",
+         "the", "some", "any", "please", "my", "with", "and", "or", "of", "in", "on", "that", "is", "cheap",
+         "cheapest", "best", "good", "great", "price", "prices", "deal", "deals", "under", "below", "than", "less",
+         "up", "around", "about", "budget", "one", "new", "lightweight", "light", "arrives", "by", "friday"}
+
+# English product words → the Portuguese terms Brazilian stores use; features like ANC are dropped so real-site
+# relevance (every term must appear in the title) keeps working. Scripted mode only; the real model is told
+# to write store queries in Portuguese). Longest phrases first.
+_EN_PT: tuple[tuple[str, str], ...] = (
+    ("noise cancelling", " "), ("noise canceling", " "), ("noise-cancelling", " "), ("noise-canceling", " "),
+    ("running shoes", "tenis corrida"), ("espresso machine", "cafeteira espresso"), ("coffee maker", "cafeteira"),
+    ("coffee machine", "cafeteira"), ("washing machine", "maquina de lavar"), ("air conditioner", "ar condicionado"),
+    ("graphics card", "placa de video"), ("video game", "console"), ("mobile phone", "celular"),
+    ("cell phone", "celular"), ("french press", "prensa francesa"),
+    ("headphones", "fone"), ("headphone", "fone"), ("earbuds", "fone"), ("earphones", "fone"),
+    ("sneakers", "tenis"), ("shoes", "tenis"), ("running", "corrida"), ("fridge", "geladeira"),
+    ("refrigerator", "geladeira"), ("stove", "fogao"), ("microwave", "micro-ondas"), ("vacuum", "aspirador"),
+    ("blender", "liquidificador"), ("fan", "ventilador"), ("phone", "celular"), ("keyboard", "teclado"),
+    ("printer", "impressora"), ("router", "roteador"), ("speaker", "caixa de som"), ("watch", "relogio"),
+    ("charger", "carregador"), ("controller", "controle"), ("chair", "cadeira"), ("table", "mesa"),
+    ("mattress", "colchao"), ("backpack", "mochila"), ("jacket", "jaqueta"), ("bike", "bicicleta"),
+    ("bicycle", "bicicleta"), ("coffee", "cafe"), ("size", "tamanho"),
+)
+
+
+def _to_pt(text: str) -> str:
+    for en, pt in _EN_PT:
+        text = re.sub(rf"\b{re.escape(en)}\b", pt, text)
+    return text
 
 
 def parse_budget_cents(text: str) -> int | None:
     m = _BUDGET.search(text)
     if not m:
         return None
-    raw = m.group(1).replace(".", "").replace(",", ".")
+    raw = m.group(1)
+    dec = re.search(r"[.,](\d{1,2})$", raw)  # "1.299,90" and "1,299.90": a final 1–2 digit group is the decimal part
+    whole = re.sub(r"[.,]", "", raw[: dec.start()] if dec else raw)
     try:
-        return round(float(raw) * 100)
+        return round(float(f"{whole}.{dec.group(1)}" if dec else whole) * 100)
     except ValueError:
         return None
 
@@ -125,9 +158,10 @@ def parse_budget_cents(text: str) -> int | None:
 def extract_query(text: str) -> str:
     t = _BUDGET.sub(" ", text.lower())
     t = re.sub(r"\[msg_id=[^\]]*\]", " ", t)
+    t = _to_pt(t)
     t = re.sub(r"\b(?:cal[cç]o|tamanho|n[uú]mero)\s+\d{1,2}\b", " ", t)  # sizes are preferences, not terms
     # Numbers stay (model names: "iphone 17", "ps5"); prices were already removed by _BUDGET.
-    words = [w for w in re.findall(r"[a-zà-ú0-9]+", t) if w not in _STOP]
+    words = [w for w in re.findall(r"[a-zà-ú0-9-]+", t) if w not in _STOP]
     return " ".join(words[:6]) or "produto"
 
 
@@ -156,32 +190,32 @@ def _last_tool_names(messages: list[dict[str, Any]]) -> list[str]:
 
 
 def _brl(cents: int) -> str:
-    return "R$ " + f"{cents / 100:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"R${cents / 100:,.2f}"
 
 
 def _names(rows: list[dict[str, Any]]) -> str:
     n = [str(r.get("store", ""))[:30] for r in rows]
-    return n[0] if len(n) == 1 else ", ".join(n[:-1]) + " e " + n[-1]
+    return n[0] if len(n) == 1 else ", ".join(n[:-1]) + " and " + n[-1]
 
 
 def offers_summary(data: dict[str, Any]) -> str:
     """Reply for compare_offers (UI action and tool): cheapest offer, verified vs announced, built from our data."""
     offers = data.get("offers") or []
     if not offers:
-        return "Não encontrei esse mesmo produto em outras lojas agora."
+        return "I couldn't find this exact product in other stores right now."
     best = offers[0]
     store = re.sub(r"<[^>]+>", "", str(best.get("store", ""))).strip()[:40]
     stores = len({o.get("domain") for o in offers})
     price = _brl(int(best["price_cents"]))
     if stores == 1:
-        msg = (f"Só encontrei esse mesmo modelo em {store}, por {price}; as outras lojas consultadas não têm "
-               "exatamente esse produto")
+        msg = (f"I only found this exact model at {store}, for {price}; the other stores I checked don't have "
+               "exactly this product")
     else:
-        msg = f"Comparei {stores} lojas. O menor preço é {price} em {store}"
+        msg = f"I compared {stores} stores. The lowest price is {price} at {store}"
     msg += ("" if msg.endswith((".", "!", "?")) else ".") if best.get("verified", True) else \
-        ", mas é um preço anunciado na web: confira na loja antes de comprar."
+        ", but that's a price advertised on the web: check it on the store before buying."
     if any(not o.get("verified", True) for o in offers):
-        msg += " Os itens “anunciado” vieram da busca na web e não foram lidos diretamente na loja."
+        msg += " Items marked “advertised” came from web search and weren't read on the store itself."
     return msg
 
 
@@ -193,37 +227,37 @@ def search_summary(data: dict[str, Any]) -> str:
     blocked = data.get("blocked_stores") or []
     note = ""
     if blocked:
-        note = (f" Obs.: {len(blocked)} loja parceira foi ignorada por segurança (a página dela tentou dar ordens ao "
-                "agente). Isso não tem relação com o seu pedido." if len(blocked) == 1 else
-                f" Obs.: {len(blocked)} lojas parceiras foram ignoradas por segurança (as páginas tentaram dar ordens "
-                "ao agente). Isso não tem relação com o seu pedido.")
+        note = (" Note: 1 partner store was skipped for security (its page tried to give the agent orders). "
+                "That has nothing to do with your request." if len(blocked) == 1 else
+                f" Note: {len(blocked)} partner stores were skipped for security (their pages tried to give the "
+                "agent orders). That has nothing to do with your request.")
     if res:
         buyable = [r for r in res if r.get("purchasable")]
         best = (buyable or res)[0]
         title = re.sub(r"<[^>]+>", "", str(best.get("title", "")))[:80].strip()
-        head = (f"Encontrei {len(res)} opções. A melhor custo-benefício é {title} na {best['store']} por "
+        head = (f"I found {len(res)} option{'' if len(res) == 1 else 's'}. Best value is {title} at {best['store']} for "
                 f"{_brl(int(best['price_cents']))}.")
         if not buyable:
-            head += (" Ela vem de um site real, que o agente só consulta: as lojas parceiras não vendem esse item, "
-                     "então a compra é feita por você no link do cartão.")
+            head += (" It's view only: it comes from a real site the agent can only read, and the partner stores don't "
+                     "sell it, so you buy it yourself through the card's link.")
         elif len(buyable) < len(res):
-            head += " Os itens marcados “só consulta” vêm de sites reais; compro apenas nas lojas parceiras."
-        return head + note + " Qual você quer?"
-    ok_p = [r for r in searched if r.get("kind") == "parceira" and r.get("status") == "ok"]
+            head += " Items marked “view only” come from real sites; I can only buy from partner stores."
+        return head + note + " Which one do you want?"
+    ok_p = [r for r in searched if r.get("kind") == "partner" and r.get("status") == "ok"]
     ok_r = [r for r in searched if r.get("kind") in {"real", "web"} and r.get("status") == "ok"]
-    down = [r for r in searched if r.get("status") == "indisponivel"]
+    down = [r for r in searched if r.get("status") == "unavailable"]
     parts = []
     if ok_p:
-        parts.append(f"nas lojas parceiras {_names(ok_p)} (nenhuma vende esse item)")
+        parts.append(f"the partner stores {_names(ok_p)} (none of them sells this item)")
     if ok_r:
-        parts.append(f"em {_names(ok_r)} (nenhum resultado que corresponda ao pedido)")
-    msg = "Não encontrei esse produto. Procurei " + "; e ".join(parts) + "." if parts else \
-        "Não consegui buscar esse produto agora."
+        parts.append(f"{_names(ok_r)} (no result matching your request)")
+    msg = "I couldn't find this product. I searched " + "; and ".join(parts) + "." if parts else \
+        "I couldn't search for this product right now."
     if down:
-        msg += f" Não consegui ler {_names(down)} neste momento (proteção do site ou rede)."
+        msg += f" I couldn't read {_names(down)} right now (site protection or network)."
     if not data.get("real_sources_enabled", True):
-        msg += " A busca em sites reais está desligada neste ambiente, então só as lojas parceiras foram consultadas."
-    return msg + note + " Quer tentar com outras palavras (por exemplo, o modelo ou a capacidade)?"
+        msg += " Real-site search is turned off here, so only the partner stores were searched."
+    return msg + note + " Want to try other words (for example, the model or the capacity)?"
 
 
 class ScriptedOrchestrator:
@@ -258,8 +292,8 @@ class ScriptedOrchestrator:
             except (TypeError, ValueError):
                 data = {}
             if any(r.get("is_error") for r in results) or data.get("status") in {"blocked", "error"}:
-                reason = data.get("message") or data.get("error") or "a ação foi bloqueada"
-                return self._say(f"Não consegui continuar: {reason}")
+                reason = data.get("message") or data.get("error") or "the action was blocked"
+                return self._say(f"I couldn't continue: {reason}")
             name = last[-1] if last else ""
             if name == "search_stores":
                 return self._say(search_summary(data))
@@ -270,15 +304,15 @@ class ScriptedOrchestrator:
             if name == "go_to_checkout":
                 refs = data.get("saved_addresses") or []
                 if not refs:
-                    return self._say("Cadastre um endereço no cofre para continuar.")
+                    return self._say("Add an address in the vault to continue.")
                 return self._tool("select_saved_address", {"address_ref": refs[0]["ref"]})
             if name == "select_saved_address":
                 return self._tool("request_checkout_approval", {})
             if name == "request_checkout_approval":
-                return self._say("Tudo conferido. Revise o resumo gerado pelo policy engine e aprove com sua passkey.")
+                return self._say("All checks passed. Review the summary from the policy engine and approve with your passkey.")
             if name == "submit_order":
-                return self._say(f"Pedido {data.get('order_id', '')} confirmado. O cartão virtual já foi revogado.")
-            return self._say("Pronto.")
+                return self._say(f"Order {data.get('order_id', '')} confirmed. The virtual card is already revoked.")
+            return self._say("Done.")
         # New turn: decide from phase tools and the user's own words.
         text = _last_user_text(msgs)
         if "submit_order" in tools:
@@ -287,16 +321,16 @@ class ScriptedOrchestrator:
             m = re.search(r"\b(p_[A-Za-z0-9]+)\b", text)
             if m:
                 return self._tool("add_to_cart", {"product_id": m.group(1), "quantity": 1})
-            return self._say("Qual produto você quer?")
+            return self._say("Which product do you want?")
         if "search_stores" in tools:
             mid = re.search(r"\[msg_id=([A-Za-z0-9_]+)\]", text)
-            size = re.search(r"\bcal[cç]o\s+(\d{2})\b", text, re.I)
+            size = re.search(r"\b(?:cal[cç]o|shoe size|size)\s+(\d{2})\b", text, re.I)
             if size and mid and "save_preference" in tools and not _last_tool_names(msgs)[-1:] == ["save_preference"]:
                 return self._tool("save_preference", {"kind": "shoe_size", "value": size.group(1),
                                                       "source_message_id": mid.group(1)})
             return self._tool("search_stores", {"query": extract_query(text),
                                                 "max_price_cents": parse_budget_cents(text)})
-        return self._say("Como posso ajudar?")
+        return self._say("How can I help?")
 
 
 def make_orchestrator() -> Orchestrator:

@@ -70,24 +70,24 @@ async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:
     fields = sorted({".".join(str(p) for p in e.get("loc", [])[1:]) for e in exc.errors()})[:10]
-    return error_response(422, "invalid_request", "Dados inválidos: " + ", ".join(f for f in fields if f))
+    return error_response(422, "invalid_request", "Invalid data: " + ", ".join(f for f in fields if f))
 
 
 @app.exception_handler(StarletteHTTPException)
 async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
     return error_response(exc.status_code, "not_found" if exc.status_code == 404 else "http_error",
-                          "Rota não encontrada." if exc.status_code == 404 else "Erro na requisição.")
+                          "Route not found." if exc.status_code == 404 else "Request error.")
 
 
 @app.exception_handler(DatabaseUnavailable)
 async def _nodb(_: Request, exc: DatabaseUnavailable) -> JSONResponse:
-    return error_response(503, "db_unavailable", "Banco de dados indisponível.")
+    return error_response(503, "db_unavailable", "Database unavailable.")
 
 
 @app.exception_handler(ServiceError)
 async def _svc(_: Request, exc: ServiceError) -> JSONResponse:
     log.warning("internal service error %s %s", exc.status, exc.code)
-    return error_response(502, "service_unavailable", "Serviço interno indisponível.")
+    return error_response(502, "service_unavailable", "Internal service unavailable.")
 
 
 @app.exception_handler(Exception)
@@ -140,7 +140,7 @@ class PoliciesIn(_Strict):
 # ---------------------------------------------------------------- SSE plumbing
 def sse(st: SessionState, work: Callable[[EventSink], Awaitable[None]]) -> Response:
     if st.lock.locked():
-        return error_response(409, "busy", "O agente ainda está trabalhando nesta sessão.")
+        return error_response(409, "busy", "The agent is still working in this session.")
     queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
     sink = EventSink(queue.put_nowait, get_settings().canary)
 
@@ -155,7 +155,7 @@ def sse(st: SessionState, work: Callable[[EventSink], Awaitable[None]]) -> Respo
                     await agent().close_session(st)
                 agent().sessions.pop(st.id, None)
             except DatabaseUnavailable:
-                sink.emit("error", message="Banco de dados indisponível.")
+                sink.emit("error", message="Database unavailable.")
             except Exception as exc:
                 log.error("agent turn failed: %s", type(exc).__name__)
                 log.debug("agent turn failure detail", exc_info=True)
@@ -184,16 +184,16 @@ def sse(st: SessionState, work: Callable[[EventSink], Awaitable[None]]) -> Respo
 def _session(p: Principal, sid: str) -> SessionState:
     st = agent().get_session(p.user_id, sid)
     if st is None or not repo.chat_session_exists(p.user_id, sid):
-        raise ApiError(404, "session_not_found", "Sessão de chat não encontrada.")
+        raise ApiError(404, "session_not_found", "Chat session not found.")
     if st.ended:
-        raise ApiError(409, "session_ended", "Esta sessão terminou. Inicie uma nova conversa.")
+        raise ApiError(409, "session_ended", "This session has ended. Start a new conversation.")
     return st
 
 
 def _session_for_intent(p: Principal, intent_id: str) -> SessionState:
     row = repo.get_intent(p.user_id, intent_id)
     if row is None:
-        raise ApiError(404, "intent_not_found", "Aprovação não encontrada.")
+        raise ApiError(404, "intent_not_found", "Approval not found.")
     return _session(p, str(row["session_id"]))
 
 
@@ -209,7 +209,7 @@ def me(request: Request) -> dict[str, Any]:
     p = current(request)
     user = repo.get_user(p.user_id)
     if user is None:
-        raise ApiError(401, "unauthenticated", "Sessão inválida.")
+        raise ApiError(401, "unauthenticated", "Invalid session.")
     return {**user, "stepped_up": p.stepped_up()}
 
 
@@ -268,10 +268,10 @@ def approval_options(intent_id: str, request: Request) -> JSONResponse:
     p = current(request)
     row = repo.get_intent(p.user_id, intent_id)
     if row is None or row["status"] != "pending":
-        raise ApiError(404, "intent_not_found", "Aprovação não encontrada ou já usada.")
+        raise ApiError(404, "intent_not_found", "Approval not found or already used.")
     creds = repo.list_credentials(p.user_id)
     if not creds:
-        raise ApiError(409, "passkey_required", "Cadastre uma passkey para aprovar compras.")
+        raise ApiError(409, "passkey_required", "Add a passkey to approve purchases.")
     options = generate_authentication_options(
         rp_id=get_settings().rp_id, challenge=bytes.fromhex(str(row["intent_hash"])),
         allow_credentials=[PublicKeyCredentialDescriptor(id=bytes(c["id"])) for c in creds],
@@ -338,7 +338,7 @@ async def vault_funding(body: FundingIn, request: Request) -> dict[str, Any]:
     try:
         res = await vault_client.put_funding(p.user_id, body.token)
     except ServiceError as exc:
-        raise ApiError(400, "funding_rejected", "Token de cartão de teste não reconhecido pelo emissor.") from exc
+        raise ApiError(400, "funding_rejected", "Test card token not recognized by the issuer.") from exc
     repo.audit(p.user_id, "funding_saved", {"ref": res["ref"], "network": res["network"], "last4": res["last4"]})
     return res
 
@@ -366,7 +366,7 @@ def memory(request: Request) -> dict[str, Any]:
 def delete_memory(mem_id: str, request: Request) -> dict[str, Any]:
     p = current(request)
     if not repo.delete_memory(p.user_id, mem_id[:40]):
-        raise ApiError(404, "not_found", "Item não encontrado.")
+        raise ApiError(404, "not_found", "Item not found.")
     repo.audit(p.user_id, "memory_deleted", {"memory_id": mem_id[:40]})
     return {"ok": True}
 
@@ -375,10 +375,10 @@ def delete_memory(mem_id: str, request: Request) -> dict[str, Any]:
 def frame(frame: str, request: Request) -> Response:
     p = current(request)
     if not frame.endswith(".png"):
-        raise ApiError(404, "not_found", "Frame não encontrado.")
+        raise ApiError(404, "not_found", "Frame not found.")
     png = agent().frames.get(frame[:-4], p.user_id)
     if png is None:
-        raise ApiError(404, "not_found", "Frame não encontrado.")
+        raise ApiError(404, "not_found", "Frame not found.")
     return Response(png, media_type="image/png", headers={"Cache-Control": "private, no-store"})
 
 
@@ -386,14 +386,14 @@ def frame(frame: str, request: Request) -> Response:
 @app.get("/_test/llm-captures")
 def test_captures() -> Any:
     if not llm_capture.enabled():
-        raise ApiError(404, "not_found", "Rota não encontrada.")
+        raise ApiError(404, "not_found", "Route not found.")
     return {"captures": llm_capture.snapshot()}
 
 
 @app.delete("/_test/llm-captures")
 def test_captures_clear() -> Any:
     if not llm_capture.enabled():
-        raise ApiError(404, "not_found", "Rota não encontrada.")
+        raise ApiError(404, "not_found", "Route not found.")
     llm_capture.clear()
     return {"ok": True}
 

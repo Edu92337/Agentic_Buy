@@ -42,8 +42,8 @@ REDACT_SELECTORS = [
     "iframe",
 ]
 REDACTED_LABELS = {
-    "checkout": ["endereço", "cpf", "nome"],
-    "payment": ["número do cartão", "validade", "cvv", "nome no cartão", "endereço", "cpf", "iframes"],
+    "checkout": ["address", "cpf", "name"],
+    "payment": ["card number", "expiry", "cvv", "name on card", "address", "cpf", "iframes"],
 }
 
 

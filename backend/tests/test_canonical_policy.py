@@ -66,19 +66,19 @@ def test_parse_canonical_rejects_non_canonical():
 
 
 def test_limits():
-    assert "limite_por_compra" in failed(run(limits=engine.UserLimits(per_purchase_cents=10_000)))
-    assert "limite_diario" in failed(run(spent_today_cents=90_000))
+    assert "per_purchase_limit" in failed(run(limits=engine.UserLimits(per_purchase_cents=10_000)))
+    assert "daily_limit" in failed(run(spent_today_cents=90_000))
 
 
 def test_checkout_on_other_domain_is_blocked():
     co = engine.CheckoutFacts("http://evil.localhost:9999", [("orb-fone-01", 1)], 27990, 0, 27990, False, True)
-    assert "dominio_checkout" in failed(run(checkout=co))
+    assert "checkout_domain" in failed(run(checkout=co))
 
 
 def test_trust_and_domain_age_and_blocked_store():
     young = engine.SelectedProduct(*[*PRODUCT.__dict__.values()][:7], 91, 9)
-    assert "reputacao_loja" in failed(run(product=young))
-    assert "reputacao_loja" in failed(run(blocked_domains={"orbita.localhost"}))
+    assert "store_reputation" in failed(run(product=young))
+    assert "store_reputation" in failed(run(blocked_domains={"orbita.localhost"}))
 
 
 @pytest.mark.parametrize("domain,brand", [("kabun.com.br", "kabum"), ("amaz0n-ofertas.com", None),
@@ -93,21 +93,21 @@ def test_typosquat(domain, brand):
 
 def test_price_drift_and_items():
     co = engine.CheckoutFacts(CHECKOUT.page_origin, [("orb-fone-01", 1)], 28990, 0, 28990, False, True)
-    assert "preco_estavel" in failed(run(checkout=co))
+    assert "stable_price" in failed(run(checkout=co))
     co2 = engine.CheckoutFacts(CHECKOUT.page_origin, [("orb-fone-01", 2)], 27990, 0, 27990, False, True)
-    assert "preco_estavel" in failed(run(checkout=co2))
+    assert "stable_price" in failed(run(checkout=co2))
 
 
 def test_address_and_funding_refs():
     bad = engine.RefFacts("vault://addr/addr_x", "vault://card/card_y", False, True)
-    assert "endereco_salvo" in failed(run(refs=bad))
+    assert "saved_address" in failed(run(refs=bad))
     nof = engine.RefFacts("vault://addr/addr_x", "vault://card/card_y", True, False)
-    assert "meio_pagamento" in failed(run(refs=nof))
+    assert "payment_method" in failed(run(refs=nof))
 
 
 def test_payment_iframe_blocked():
     co = engine.CheckoutFacts(CHECKOUT.page_origin, [("orb-fone-01", 1)], 27990, 0, 27990, True, False)
-    assert "tls_e_frame_pagamento" in failed(run(checkout=co))
+    assert "tls_and_payment_frame" in failed(run(checkout=co))
 
 
 def test_no_intent_when_any_check_fails():

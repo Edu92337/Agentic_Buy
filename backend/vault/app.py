@@ -177,12 +177,12 @@ async def _http_exc(_: Request, exc: HTTPException) -> JSONResponse:
 
 @app.exception_handler(ValidationError)
 async def _invalid(_: Request, exc: ValidationError) -> JSONResponse:
-    return JSONResponse({"error": "invalid_request", "message": "Requisição inválida."}, status_code=400)
+    return JSONResponse({"error": "invalid_request", "message": "Invalid request."}, status_code=400)
 
 
 @app.exception_handler(DatabaseUnavailable)
 async def _nodb(_: Request, exc: DatabaseUnavailable) -> JSONResponse:
-    return JSONResponse({"error": "db_unavailable", "message": "Banco indisponível."}, status_code=503)
+    return JSONResponse({"error": "db_unavailable", "message": "Database unavailable."}, status_code=503)
 
 
 @app.exception_handler(Exception)

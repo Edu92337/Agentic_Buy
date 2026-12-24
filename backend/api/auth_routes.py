@@ -85,7 +85,7 @@ def _take_flow(request: Request, kind: str) -> dict[str, Any]:
     fid = request.cookies.get(FLOW_COOKIE, "")
     flow = _FLOWS.pop(fid, None)
     if not flow or flow["kind"] != kind or flow["exp"] < time.time():
-        raise ApiError(400, "ceremony_expired", "A operação expirou. Tente de novo.")
+        raise ApiError(400, "ceremony_expired", "The operation expired. Try again.")
     return flow
 
 
@@ -126,7 +126,7 @@ def register_options(request: Request, body: OptionalEmailIn) -> JSONResponse:
         if not body.email:
             raise ApiError(400, "email_required", "Informe um e-mail.")
         if repo.find_user_by_email(body.email):
-            raise ApiError(409, "email_taken", "Este e-mail já tem conta. Faça login.")
+            raise ApiError(409, "email_taken", "This email already has an account. Please sign in.")
         uid, email, existing = str(uuid.uuid4()), body.email.lower(), []
     options = generate_registration_options(
         rp_id=s.rp_id, rp_name=s.rp_name, user_name=email, user_id=uuid.UUID(uid).bytes, user_display_name=email,
@@ -148,13 +148,13 @@ def register_verify(request: Request, body: CredentialIn) -> JSONResponse:
                                          expected_rp_id=s.rp_id, expected_origin=list(s.allowed_origins),
                                          require_user_verification=True)
     except Exception as exc:
-        raise ApiError(400, "registration_failed", "Não foi possível registrar a passkey.") from exc
+        raise ApiError(400, "registration_failed", "Couldn't register the passkey.") from exc
     uid = flow["uid"]
     if not flow["existing"]:
         try:
             uid = repo.create_user(flow["email"], None)
         except repo.UniqueViolation as exc:
-            raise ApiError(409, "email_taken", "Este e-mail já tem conta.") from exc
+            raise ApiError(409, "email_taken", "This email already has an account.") from exc
     transports = [str(t) for t in (body.credential.get("response", {}).get("transports") or [])][:5]
     repo.add_credential(uid, v.credential_id, v.credential_public_key, v.sign_count, transports)
     repo.audit(uid, "passkey_registered", {"credential": hashlib.sha256(v.credential_id).hexdigest()[:16]})
@@ -175,17 +175,17 @@ def _verify_any(request: Request, body: CredentialIn, kind: str) -> tuple[str, b
     try:
         cred_id = credential_id_of(body.credential)
     except AssertionError_ as exc:
-        raise ApiError(400, "bad_assertion", "Asserção inválida.") from exc
+        raise ApiError(400, "bad_assertion", "Invalid assertion.") from exc
     uid = repo.credential_owner(cred_id)
     if uid is None or (flow["uid"] and flow["uid"] != uid):
-        raise ApiError(401, "auth_failed", "Passkey não reconhecida.")
+        raise ApiError(401, "auth_failed", "Passkey not recognized.")
     cred = repo.get_credential(uid, cred_id)
     if cred is None:
-        raise ApiError(401, "auth_failed", "Passkey não reconhecida.")
+        raise ApiError(401, "auth_failed", "Passkey not recognized.")
     try:
         count = verify_assertion(body.credential, flow["challenge"], bytes(cred["public_key"]), int(cred["sign_count"]))
     except AssertionError_ as exc:
-        raise ApiError(401, "auth_failed", "Falha na verificação da passkey.") from exc
+        raise ApiError(401, "auth_failed", "Passkey verification failed.") from exc
     repo.bump_sign_count(uid, cred_id, count)
     return uid, cred_id
 
@@ -217,7 +217,7 @@ def stepup_verify(request: Request, body: CredentialIn) -> JSONResponse:
     p = current(request)
     uid, _ = _verify_any(request, body, "stepup")
     if uid != p.user_id:
-        raise ApiError(401, "auth_failed", "Passkey de outra conta.")
+        raise ApiError(401, "auth_failed", "Passkey belongs to another account.")
     repo.mark_webauthn(uid, p.token)
     return JSONResponse({"ok": True, "stepped_up_for_s": 300})
 
@@ -226,11 +226,11 @@ def stepup_verify(request: Request, body: CredentialIn) -> JSONResponse:
 @router.post("/password/register")
 def password_register(body: PasswordIn) -> JSONResponse:
     if repo.find_user_by_email(body.email):
-        raise ApiError(409, "email_taken", "Este e-mail já tem conta. Faça login.")
+        raise ApiError(409, "email_taken", "This email already has an account. Please sign in.")
     try:
         uid = repo.create_user(body.email, PH.hash(body.password))
     except repo.UniqueViolation as exc:
-        raise ApiError(409, "email_taken", "Este e-mail já tem conta.") from exc
+        raise ApiError(409, "email_taken", "This email already has an account.") from exc
     repo.audit(uid, "account_created", {"method": "password"})
     return _session_response(uid, webauthn=False)
 
@@ -245,7 +245,7 @@ def password_login(body: PasswordIn) -> JSONResponse:
     except (VerifyMismatchError, VerificationError, InvalidHashError):
         ok = False
     if not ok or u is None:
-        raise ApiError(401, "auth_failed", "E-mail ou senha incorretos.")
+        raise ApiError(401, "auth_failed", "Incorrect email or password.")
     uid = str(u["id"])
     if PH.check_needs_rehash(stored):
         repo.set_password_hash(uid, PH.hash(body.password))

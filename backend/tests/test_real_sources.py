@@ -80,20 +80,20 @@ async def test_fetcher_keeps_no_cookies() -> None:
 def test_search_summary_explains_where_and_why() -> None:
     data = {"results": [], "blocked_stores": [{"domain": "megaofertas.localhost", "reason": "x"}],
             "real_sources_enabled": True,
-            "searched": [{"store": "Órbita", "kind": "parceira", "status": "ok", "found": 0},
-                         {"store": "MegaOfertas", "kind": "parceira", "status": "bloqueada"},
+            "searched": [{"store": "Órbita", "kind": "partner", "status": "ok", "found": 0},
+                         {"store": "MegaOfertas", "kind": "partner", "status": "blocked"},
                          {"store": "KaBuM!", "kind": "real", "status": "ok", "found": 0},
-                         {"store": "iByte", "kind": "real", "status": "indisponivel", "reason": "antibot"},
-                         {"store": "WebContinental", "kind": "real", "status": "fora_da_categoria"}]}
+                         {"store": "iByte", "kind": "real", "status": "unavailable", "reason": "antibot"},
+                         {"store": "WebContinental", "kind": "real", "status": "out_of_category"}]}
     msg = search_summary(data)
-    assert "Órbita" in msg and "KaBuM!" in msg and "Não consegui ler iByte" in msg
+    assert "Órbita" in msg and "KaBuM!" in msg and "I couldn't read iByte" in msg
     assert "WebContinental" not in msg  # skipped by category, not "searched"
-    assert "não tem relação com o seu pedido" in msg
+    assert "nothing to do with your request" in msg
     off = search_summary({**data, "real_sources_enabled": False})
-    assert "desligada" in off
+    assert "turned off" in off
     found = search_summary({"results": [{"product_id": "p_abc", "title": "iPhone 17", "store": "KaBuM!",
                                          "price_cents": 589900, "purchasable": False}], "searched": []})
-    assert "p_abc" not in found and "R$ 5.899,00" in found and "só consulta" in found
+    assert "p_abc" not in found and "R$5,899.00" in found and "view only" in found
 
 
 def test_kabum_empty_search_is_no_results_not_an_error() -> None:

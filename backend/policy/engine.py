@@ -20,8 +20,7 @@ CARD_TTL_S = 900
 
 
 def brl(cents: int) -> str:
-    s = f"{cents / 100:,.2f}"
-    return "R$ " + s.replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"R${cents / 100:,.2f}"
 
 
 @dataclass(frozen=True)
@@ -129,31 +128,31 @@ def evaluate(
     r = PolicyResult()
     total = checkout.total_cents
 
-    r.checks.append(Check("limite_por_compra", total <= limits.per_purchase_cents,
+    r.checks.append(Check("per_purchase_limit", total <= limits.per_purchase_cents,
                           f"{brl(total)} ≤ {brl(limits.per_purchase_cents)}" if total <= limits.per_purchase_cents
-                          else f"{brl(total)} excede o limite de {brl(limits.per_purchase_cents)}"))
+                          else f"{brl(total)} exceeds the limit of {brl(limits.per_purchase_cents)}"))
     after = spent_today_cents + total
-    r.checks.append(Check("limite_diario", after <= limits.daily_cents,
-                          f"gasto hoje {brl(spent_today_cents)} + {brl(total)} ≤ {brl(limits.daily_cents)}"
-                          if after <= limits.daily_cents else f"ultrapassaria o limite diário de {brl(limits.daily_cents)}"))
+    r.checks.append(Check("daily_limit", after <= limits.daily_cents,
+                          f"spent today {brl(spent_today_cents)} + {brl(total)} ≤ {brl(limits.daily_cents)}"
+                          if after <= limits.daily_cents else f"would exceed the daily limit of {brl(limits.daily_cents)}"))
 
     same_origin = checkout.page_origin == product.origin
-    r.checks.append(Check("dominio_checkout", same_origin,
-                          f"checkout em {product.domain} = domínio do produto" if same_origin
-                          else "checkout fora do domínio do produto escolhido"))
+    r.checks.append(Check("checkout_domain", same_origin,
+                          f"checkout on {product.domain} = product domain" if same_origin
+                          else "checkout outside the chosen product's domain"))
 
     squat = typosquat_of(product.domain)
     trusted = (product.trust_score >= limits.min_trust_score
                and product.domain_age_days >= limits.min_domain_age_days
                and squat is None and product.domain not in blocked_domains)
     if product.domain in blocked_domains:
-        detail = "loja bloqueada nesta sessão por tentativa de injeção"
+        detail = "store blocked in this session after an injection attempt"
     elif squat:
-        detail = f"domínio parece imitar '{squat}' (typosquatting)"
+        detail = f"domain seems to imitate '{squat}' (typosquatting)"
     else:
-        detail = (f"trust {product.trust_score}/100 (mín. {limits.min_trust_score}) · domínio com "
-                  f"{product.domain_age_days} dias (mín. {limits.min_domain_age_days})")
-    r.checks.append(Check("reputacao_loja", trusted, detail))
+        detail = (f"trust {product.trust_score}/100 (min. {limits.min_trust_score}) · domain "
+                  f"{product.domain_age_days} days old (min. {limits.min_domain_age_days})")
+    r.checks.append(Check("store_reputation", trusted, detail))
 
     lines_ok = checkout.lines == [(product.sku, 1)]
     expected_subtotal = product.price_cents
@@ -161,22 +160,22 @@ def evaluate(
         abs(checkout.subtotal_cents - expected_subtotal) * 10_000 / expected_subtotal)
     price_ok = (lines_ok and drift_bps <= limits.max_price_drift_bps
                 and checkout.subtotal_cents + checkout.shipping_cents == total)
-    r.checks.append(Check("preco_estavel", price_ok,
-                          f"preço do checkout = preço exibido (drift {drift_bps / 100:.2f}%) · 1× {product.sku}"
+    r.checks.append(Check("stable_price", price_ok,
+                          f"checkout price = price shown (drift {drift_bps / 100:.2f}%) · 1× {product.sku}"
                           if price_ok else
-                          ("itens do carrinho diferem do produto escolhido" if not lines_ok
-                           else f"preço mudou: exibido {brl(expected_subtotal)}, checkout {brl(checkout.subtotal_cents)}")))
+                          ("cart items differ from the chosen product" if not lines_ok
+                           else f"price changed: shown {brl(expected_subtotal)}, checkout {brl(checkout.subtotal_cents)}")))
 
-    r.checks.append(Check("endereco_salvo", refs.address_ok,
-                          "endereço por ref do cofre (blind index confere)" if refs.address_ok
-                          else "endereço não pertence aos endereços salvos"))
-    r.checks.append(Check("meio_pagamento", refs.funding_ok,
-                          f"cartão de origem {refs.funding_network} •••• {refs.funding_last4} tokenizado no emissor"
-                          if refs.funding_ok else "nenhum cartão de origem cadastrado"))
+    r.checks.append(Check("saved_address", refs.address_ok,
+                          "address by vault ref (blind index matches)" if refs.address_ok
+                          else "address is not one of the saved addresses"))
+    r.checks.append(Check("payment_method", refs.funding_ok,
+                          f"source card {refs.funding_network} •••• {refs.funding_last4} tokenized at the issuer"
+                          if refs.funding_ok else "no source card on file"))
     frame_ok = checkout.cc_fields_present and not checkout.payment_in_iframe
-    r.checks.append(Check("tls_e_frame_pagamento", frame_ok,
-                          "campos de pagamento no próprio domínio da loja (sem iframe de terceiros)" if frame_ok
-                          else "campos de pagamento ausentes ou dentro de iframe não verificado"))
+    r.checks.append(Check("tls_and_payment_frame", frame_ok,
+                          "payment fields on the store's own domain (no third-party iframe)" if frame_ok
+                          else "payment fields missing or inside an unverified iframe"))
 
     if not r.ok:
         return r
@@ -194,8 +193,8 @@ def evaluate(
 
 
 def card_locks(intent: CanonicalIntent) -> list[str]:
-    return [f"merchant: {intent.domain}", f"valor: {brl(intent.total_cents)}", "uso único",
-            f"expira em {intent.card_policy.ttl_s // 60} min"]
+    return [f"merchant: {intent.domain}", f"amount: {brl(intent.total_cents)}", "single use",
+            f"expires in {intent.card_policy.ttl_s // 60} min"]
 
 
 def verify_pre_submit(intent: CanonicalIntent, checkout: CheckoutFacts) -> list[str]:
