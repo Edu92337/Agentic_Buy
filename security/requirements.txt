@@ -1,0 +1,4 @@
+# Scanners (venv separado: security/.venv). Instalar: make security-venv
+pip-audit>=2.7
+bandit>=1.7
+semgrep>=1.90   # opcional; os scripts pulam se não estiver instalado
