@@ -6,13 +6,13 @@ import { api, errorMessage } from "@/lib/api";
 import type { FundingSource } from "@/lib/contracts";
 
 /**
- * MVP: a fonte de pagamento é um cartão de teste do emissor simulado (issuer_sim).
- * O usuário escolhe um token — nenhum número de cartão é digitado nem trafega por esta UI.
- * (Em produção: tokenização no iframe do emissor, ex. Stripe Elements; o PAN nunca toca nossos servidores.)
+ * MVP: the payment source is a test card from the simulated issuer (issuer_sim).
+ * The user picks a token: no card number is typed into or sent through this UI.
+ * (In production: tokenization in the issuer's iframe, e.g. Stripe Elements; the PAN never touches our servers.)
  */
 export const TEST_TOKENS = [
-  { token: "tok_test_visa", network: "Visa", last4: "4242", note: "aprova sempre" },
-  { token: "tok_test_mastercard", network: "Mastercard", last4: "4444", note: "aprova sempre" },
+  { token: "tok_test_visa", network: "Visa", last4: "4242", note: "always approves" },
+  { token: "tok_test_mastercard", network: "Mastercard", last4: "4444", note: "always approves" },
 ] as const;
 
 export function FundingForm({ onSaved }: { onSaved: (f: FundingSource) => void }) {
@@ -27,7 +27,7 @@ export function FundingForm({ onSaved }: { onSaved: (f: FundingSource) => void }
     setError(null);
     try {
       const saved = await api.addFunding(token);
-      if (!saved) throw new Error("Resposta inesperada do cofre.");
+      if (!saved) throw new Error("Unexpected response from the vault.");
       onSaved(saved);
     } catch (err) {
       setError(errorMessage(err));
@@ -39,7 +39,7 @@ export function FundingForm({ onSaved }: { onSaved: (f: FundingSource) => void }
   return (
     <form onSubmit={submit} className="space-y-6">
       <fieldset>
-        <legend className="label">Cartão de teste do emissor simulado</legend>
+        <legend className="label">Test card from the simulated issuer</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {TEST_TOKENS.map((t) => (
             <label
@@ -66,9 +66,9 @@ export function FundingForm({ onSaved }: { onSaved: (f: FundingSource) => void }
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <button type="submit" className="btn btn-lg btn-frost" disabled={busy}>
           {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          {busy ? "Tokenizando…" : "Usar este cartão"}
+          {busy ? "Tokenizing…" : "Use this card"}
         </button>
-        <p className="text-[13px] text-smoke">Tokenizado no emissor. Guardamos só a referência e os 4 últimos dígitos.</p>
+        <p className="text-[13px] text-smoke">Tokenized at the issuer. We keep only the reference and the last 4 digits.</p>
       </div>
       <div aria-live="assertive">
         {error && (
@@ -85,7 +85,7 @@ export function FundingCard({ f }: { f: FundingSource }) {
   return (
     <div className="relative flex aspect-[1.586] w-full max-w-[300px] flex-col justify-between rounded-[6px] bg-plasma p-5 text-frost">
       <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.04em] text-white/75">
-        <span>{f.label ?? "tokenizado"}</span>
+        <span>{f.label ?? "tokenized"}</span>
         <span className="capitalize">{f.network}</span>
       </div>
       <div>

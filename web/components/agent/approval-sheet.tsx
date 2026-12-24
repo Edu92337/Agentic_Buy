@@ -24,12 +24,12 @@ function VirtualCard({ intent }: { intent: CheckoutIntent }) {
   return (
     <div className="relative flex aspect-[1.586] w-full flex-col justify-between rounded-[6px] bg-plasma p-5 text-frost">
       <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.04em] text-white/75">
-        <span>virtual · uso único</span>
+        <span>virtual · single use</span>
         <span>{intent.card.network}</span>
       </div>
       <div>
         <p className="whitespace-nowrap font-mono text-[16px] tracking-[0.1em]">•••• •••• •••• {intent.card.last4}</p>
-        <p className="mt-2 font-mono text-[10.5px] text-white/70">emitido só após sua assinatura</p>
+        <p className="mt-2 font-mono text-[10.5px] text-white/70">issued only after you sign</p>
       </div>
     </div>
   );
@@ -162,21 +162,21 @@ function ApprovalDialog({ intent, onApproved, onReject }: Omit<Props, "intent"> 
       >
         <div className="flex flex-wrap items-center gap-3 border-b border-hairline px-5 py-3">
           <h2 id="approval-title" className="text-[15px] text-frost">
-            Aprovação de compra
+            Approve purchase
           </h2>
-          <span className="tag hidden sm:inline-flex">resumo gerado pelo policy engine</span>
+          <span className="tag hidden sm:inline-flex">summary written by the policy engine</span>
           <span
             className={`ml-auto font-mono text-[12px] tabular-nums ${expired ? "text-danger" : left < 60 ? "text-warn" : "text-ash"}`}
-            aria-label={`Expira em ${mm} minutos e ${ss} segundos`}
+            aria-label={`Expires in ${mm} minutes and ${ss} seconds`}
           >
-            expira em {mm}:{ss}
+            expires in {mm}:{ss}
           </span>
         </div>
 
         <div className="grid min-h-0 gap-8 overflow-y-auto p-5 md:grid-cols-[1fr_1.15fr] md:p-8">
           <div className="space-y-5">
             <VirtualCard intent={intent} />
-            <ul className="flex flex-wrap gap-1.5" aria-label="Travas do cartão virtual">
+            <ul className="flex flex-wrap gap-1.5" aria-label="Virtual card limits">
               {intent.card.locks.map((l) => (
                 <li key={l} className="tag">
                   <Lock className="size-3" aria-hidden /> {l}
@@ -184,7 +184,7 @@ function ApprovalDialog({ intent, onApproved, onReject }: Omit<Props, "intent"> 
               ))}
             </ul>
             <div className="panel-flat p-4">
-              <p className="eyebrow">Entrega · {intent.address.label}</p>
+              <p className="eyebrow">Delivery · {intent.address.label}</p>
               <p className="mt-2 font-mono text-[12px] text-ash">{intent.address.masked}</p>
               <p className="mt-1 break-all font-mono text-[11px] text-slate">{intent.address.ref}</p>
             </div>
@@ -204,11 +204,11 @@ function ApprovalDialog({ intent, onApproved, onReject }: Omit<Props, "intent"> 
                 <dd>{brl(intent.subtotal_cents)}</dd>
               </div>
               <div className="flex justify-between text-smoke">
-                <dt>Frete</dt>
-                <dd>{intent.shipping_cents ? brl(intent.shipping_cents) : "grátis"}</dd>
+                <dt>Shipping</dt>
+                <dd>{intent.shipping_cents ? brl(intent.shipping_cents) : "free"}</dd>
               </div>
               <div className="flex items-baseline justify-between border-t border-hairline pt-3 text-frost">
-                <dt>Total travado no cartão</dt>
+                <dt>Total locked on the card</dt>
                 <dd className="flex items-baseline text-[32px] font-light tracking-[-0.03em] tabular-nums">
                   <span className="mr-1.5 text-[15px] text-slate">R$</span>
                   <span className="sr-only">{brl(intent.total_cents)}</span>
@@ -216,20 +216,20 @@ function ApprovalDialog({ intent, onApproved, onReject }: Omit<Props, "intent"> 
                     <RollingNumber
                       value={total}
                       precision={2}
-                      format={(v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      format={(v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     />
                   </span>
                 </dd>
               </div>
             </dl>
 
-            <ul className="mt-6 divide-y divide-hairline border-y border-hairline" aria-label="Regras do policy engine">
+            <ul className="mt-6 divide-y divide-hairline border-y border-hairline" aria-label="Policy engine rules">
               {intent.checks.map((c) => (
                 <li key={c.rule} className="flex items-start gap-3 py-2.5 text-[13px]">
                   <span
                     className={`mt-0.5 grid size-4 shrink-0 place-items-center border ${c.ok ? "border-ok/60 text-ok" : "border-danger/60 text-danger"}`}
                   >
-                    {c.ok ? <Check className="size-2.5" aria-label="ok" /> : <X className="size-2.5" aria-label="falhou" />}
+                    {c.ok ? <Check className="size-2.5" aria-label="ok" /> : <X className="size-2.5" aria-label="failed" />}
                   </span>
                   <span className="min-w-0">
                     <span className="font-mono text-[12px] text-ash">{c.rule}</span>
@@ -241,10 +241,10 @@ function ApprovalDialog({ intent, onApproved, onReject }: Omit<Props, "intent"> 
 
             <details className="mt-4 text-[12px] text-slate">
               <summary className="cursor-pointer font-mono uppercase tracking-[0.04em] hover:text-ash">
-                intent sha256 (o que sua passkey assina)
+                intent sha256 (what your passkey signs)
               </summary>
               <p className="mt-2 break-all font-mono text-[11px] text-ash">{intent.intent_hash}</p>
-              <p className="mt-2">O app confere que o desafio WebAuthn é exatamente este hash antes de chamar a passkey.</p>
+              <p className="mt-2">The app checks that the WebAuthn challenge is exactly this hash before calling the passkey.</p>
             </details>
           </div>
         </div>
@@ -253,13 +253,13 @@ function ApprovalDialog({ intent, onApproved, onReject }: Omit<Props, "intent"> 
           <div aria-live="assertive">
             {needsPasskey && (
               <div data-testid="passkey-required" className="mb-3 border-l-2 border-lime pl-3 text-[14px] text-ash">
-                <p className="text-frost">Falta uma passkey para assinar esta compra.</p>
+                <p className="text-frost">You need a passkey to sign this purchase.</p>
                 <p className="mt-1 text-smoke">
-                  Sua conta usa só senha. A aprovação é sempre assinada por uma passkey (Face ID, digital ou chave de
-                  segurança) — cadastre uma agora; leva poucos segundos e este intent continua válido.
+                  Your account only has a password. Purchases are always signed with a passkey (Face ID, fingerprint or
+                  security key). Add one now: it takes a few seconds and this purchase stays valid.
                 </p>
                 {!supportsPasskeys() && (
-                  <p className="mt-1 text-danger">Este navegador não suporta passkeys. Use um navegador atual em HTTPS ou localhost.</p>
+                  <p className="mt-1 text-danger">This browser doesn’t support passkeys. Use a current browser on HTTPS or localhost.</p>
                 )}
               </div>
             )}
@@ -270,18 +270,18 @@ function ApprovalDialog({ intent, onApproved, onReject }: Omit<Props, "intent"> 
             )}
             {failing.length > 0 && (
               <p className="mb-3 border-l-2 border-danger pl-3 text-[14px] text-danger">
-                {failing.length} regra(s) reprovada(s): a compra não pode ser aprovada.
+                {failing.length} rule(s) failed: this purchase can’t be approved.
               </p>
             )}
             {expired && !error && (
               <p className="mb-3 border-l-2 border-danger pl-3 text-[14px] text-danger">
-                Este intent expirou. Peça ao agente para refazer o checkout.
+                This purchase request expired. Ask the agent to check out again.
               </p>
             )}
           </div>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" data-testid="reject-button" onClick={() => onReject(intent)} disabled={signing || enrolling} className="btn btn-lg btn-outline">
-              Recusar
+              Decline
             </button>
             {needsPasskey ? (
               <button
@@ -292,7 +292,7 @@ function ApprovalDialog({ intent, onApproved, onReject }: Omit<Props, "intent"> 
                 className="btn btn-lg btn-lime"
               >
                 {enrolling ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Fingerprint className="size-4" aria-hidden />}
-                {enrolling ? "Criando passkey…" : "Cadastrar passkey"}
+                {enrolling ? "Creating passkey…" : "Add a passkey"}
               </button>
             ) : (
               <button
@@ -304,7 +304,7 @@ function ApprovalDialog({ intent, onApproved, onReject }: Omit<Props, "intent"> 
                 className="btn btn-lg btn-lime"
               >
                 {signing ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Fingerprint className="size-4" aria-hidden />}
-                {signing ? "Aguardando a passkey…" : `Aprovar ${brl(intent.total_cents)} com passkey`}
+                {signing ? "Waiting for your passkey…" : `Approve ${brl(intent.total_cents)} with passkey`}
               </button>
             )}
           </div>

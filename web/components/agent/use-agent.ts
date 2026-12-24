@@ -115,7 +115,7 @@ function reducer(s: AgentState, a: Action): AgentState {
 
 /**
  * Estado do console + chamadas SSE reais (POST /chat/sessions/{sid}/messages|select,
- * /approvals/{id}/verify|reject). Nada daqui é persistido fora da memória da aba.
+ * /approvals/{id}/verify|reject). Nothing here is persisted outside the tab's memory.
  */
 export function useAgent() {
   const [state, dispatch] = useReducer(reducer, initial);
@@ -161,7 +161,7 @@ export function useAgent() {
 
   const select = useCallback(
     (p: Product) => {
-      dispatch({ type: "user", text: `Quero o ${p.title} da ${p.store}.` });
+      dispatch({ type: "user", text: `I want the ${p.title} from ${p.store}.` });
       void run(async (onEvent, signal) => api.streamSelect(await ensureSession(), p.id, onEvent, signal));
     },
     [run, ensureSession],
@@ -169,7 +169,7 @@ export function useAgent() {
 
   const compareOffers = useCallback(
     (p: Product) => {
-      dispatch({ type: "user", text: `Onde o ${p.title} está mais barato?` });
+      dispatch({ type: "user", text: `Where is ${p.title} cheapest?` });
       void run(async (onEvent, signal) => api.streamOffers(await ensureSession(), p.id, onEvent, signal));
     },
     [run, ensureSession],
@@ -187,7 +187,7 @@ export function useAgent() {
   const reject = useCallback(
     (intent: CheckoutIntent) => {
       dispatch({ type: "clear_intent" });
-      dispatch({ type: "user", text: "Cancelar esta compra." });
+      dispatch({ type: "user", text: "Cancel this purchase." });
       void run((onEvent, signal) => api.streamReject(intent.intent_id, onEvent, signal));
     },
     [run],

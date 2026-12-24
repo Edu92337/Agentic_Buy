@@ -12,20 +12,20 @@ type Mode = "login" | "register";
 
 const COPY = {
   login: {
-    eyebrow: "Entrar",
-    title: "Bem-vindo de volta.",
-    sub: "Use sua passkey: a chave privada nunca sai do seu dispositivo e não existe senha para vazar.",
-    passkey: "Entrar com passkey",
-    password: "Entrar com senha",
-    swap: ["Ainda não tem conta?", "Criar conta", "/register"],
+    eyebrow: "Sign in",
+    title: "Welcome back.",
+    sub: "Use your passkey: the private key never leaves your device and there is no password to leak.",
+    passkey: "Sign in with passkey",
+    password: "Sign in with password",
+    swap: ["No account yet?", "Create account", "/register"],
   },
   register: {
-    eyebrow: "Criar conta",
-    title: "Sua conta, protegida por passkey.",
-    sub: "A passkey também é o que assina cada compra. Sem ela, nenhum cartão virtual é emitido.",
-    passkey: "Criar com passkey",
-    password: "Criar com senha",
-    swap: ["Já tem conta?", "Entrar", "/login"],
+    eyebrow: "Create account",
+    title: "Your account, protected by a passkey.",
+    sub: "Your passkey also signs every purchase. Without it, no virtual card is issued.",
+    passkey: "Create with passkey",
+    password: "Create with password",
+    swap: ["Already have an account?", "Sign in", "/login"],
   },
 } as const;
 
@@ -62,7 +62,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const onPasskey = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (mode === "register" && !EMAIL_RE.test(email)) return setError("Informe um e-mail válido.");
+    if (mode === "register" && !EMAIL_RE.test(email)) return setError("Enter a valid email.");
     setBusy("passkey");
     try {
       if (mode === "register") await registerPasskey(email.trim());
@@ -78,10 +78,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const onPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!EMAIL_RE.test(email)) return setError("Informe um e-mail válido.");
+    if (!EMAIL_RE.test(email)) return setError("Enter a valid email.");
     if (mode === "register") {
-      if (password.length < 12) return setError("Use pelo menos 12 caracteres na senha.");
-      if (password !== confirm) return setError("As senhas não conferem.");
+      if (password.length < 12) return setError("Use at least 12 characters for your password.");
+      if (password !== confirm) return setError("The passwords don't match.");
     }
     setBusy("password");
     try {
@@ -107,23 +107,23 @@ export function AuthForm({ mode }: { mode: Mode }) {
         <p className="mt-6 max-w-md text-[16px] leading-relaxed text-smoke">{c.sub}</p>
         <ul className="mt-10 max-w-md divide-y divide-hairline border-y border-hairline text-[14px] text-ash">
           <li className="flex gap-4 py-3">
-            <span className="font-mono text-[11px] text-slate">01</span> Passkey (WebAuthn) — padrão
+            <span className="font-mono text-[11px] text-slate">01</span> Passkey (WebAuthn), the default
           </li>
           <li className="flex gap-4 py-3">
-            <span className="font-mono text-[11px] text-slate">02</span> Senha como alternativa, guardada com Argon2id
+            <span className="font-mono text-[11px] text-slate">02</span> Password as a fallback, stored with Argon2id
           </li>
           <li className="flex gap-4 py-3">
-            <span className="font-mono text-[11px] text-slate">03</span> Sessão em cookie HttpOnly · SameSite=Strict
+            <span className="font-mono text-[11px] text-slate">03</span> Session in an HttpOnly cookie · SameSite=Strict
           </li>
         </ul>
-        {MOCK && <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.04em] text-slate">Demo offline: passkey simulada.</p>}
+        {MOCK && <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.04em] text-slate">Offline demo: simulated passkey.</p>}
       </div>
 
       <div className="lg:col-span-6 lg:col-start-7">
         <div className="panel p-6 md:p-10">
           <form onSubmit={onPasskey} noValidate aria-describedby={error ? errId : undefined}>
             <label htmlFor={`${id}-email`} className="label">
-              E-mail {mode === "login" && <span className="text-slate normal-case tracking-normal">(opcional com passkey)</span>}
+              Email {mode === "login" && <span className="text-slate normal-case tracking-normal">(optional with a passkey)</span>}
             </label>
             <input
               id={`${id}-email`}
@@ -140,17 +140,17 @@ export function AuthForm({ mode }: { mode: Mode }) {
             {!usePassword && (
               <button type="submit" className="btn btn-lg btn-lime mt-6 w-full" disabled={!!busy || !canPasskey}>
                 {busy === "passkey" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Fingerprint className="size-4" aria-hidden />}
-                {busy === "passkey" ? "Aguardando o autenticador…" : c.passkey}
+                {busy === "passkey" ? "Waiting for your authenticator…" : c.passkey}
               </button>
             )}
             {!canPasskey && !usePassword && (
-              <p className="mt-3 text-[13px] text-smoke">Este navegador não suporta passkeys. Use a senha abaixo.</p>
+              <p className="mt-3 text-[13px] text-smoke">This browser doesn’t support passkeys. Use a password below.</p>
             )}
           </form>
 
           <div className="my-8 flex items-center gap-4" aria-hidden>
             <span className="h-px flex-1 bg-hairline" />
-            <span className="eyebrow">ou</span>
+            <span className="eyebrow">or</span>
             <span className="h-px flex-1 bg-hairline" />
           </div>
 
@@ -162,7 +162,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             <form onSubmit={onPassword} noValidate className="space-y-5">
               <div>
                 <label htmlFor={`${id}-pw`} className="label">
-                  Senha
+                  Password
                 </label>
                 <input
                   id={`${id}-pw`}
@@ -175,12 +175,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   maxLength={256}
                   required
                 />
-                {mode === "register" && <p className="mt-2 text-[12px] text-slate">Mínimo de 12 caracteres.</p>}
+                {mode === "register" && <p className="mt-2 text-[12px] text-slate">At least 12 characters.</p>}
               </div>
               {mode === "register" && (
                 <div>
                   <label htmlFor={`${id}-pw2`} className="label">
-                    Confirmar senha
+                    Confirm password
                   </label>
                   <input
                     id={`${id}-pw2`}
@@ -200,12 +200,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   {c.password}
                 </button>
                 <button type="button" className="btn btn-lg btn-ghost" onClick={() => setUsePassword(false)}>
-                  Voltar à passkey
+                  Back to passkey
                 </button>
               </div>
               {mode === "register" && (
                 <p className="text-[13px] text-smoke">
-                  Com senha você ainda vai precisar registrar uma passkey para aprovar compras.
+                  With a password you’ll still need to add a passkey to approve purchases.
                 </p>
               )}
             </form>

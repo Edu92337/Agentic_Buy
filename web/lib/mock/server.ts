@@ -113,11 +113,11 @@ function maskAddress(a: AddressInput): string {
 }
 
 const TEST_TOKENS: Record<string, { network: string; last4: string; label: string }> = {
-  tok_test_visa: { network: "visa", last4: "4242", label: "Visa de teste" },
-  tok_test_mastercard: { network: "mastercard", last4: "4444", label: "Mastercard de teste" },
+  tok_test_visa: { network: "visa", last4: "4242", label: "Test Visa" },
+  tok_test_mastercard: { network: "mastercard", last4: "4444", label: "Test Mastercard" },
 };
 
-let pendingEmail = "voce@exemplo.com";
+let pendingEmail = "you@example.com";
 
 export async function mockFetch(path: string, init: RequestInit): Promise<Response> {
   const res = await route(path, init);
@@ -141,8 +141,8 @@ async function route(path: string, init: RequestInit): Promise<Response> {
   // ── auth
   if (path === "/auth/password/register" || path === "/auth/password/login") {
     const email = String(body.email ?? "").trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err(422, "invalid_request", "Dados inválidos: email");
-    if (String(body.password ?? "").length < 10) return err(422, "invalid_request", "Dados inválidos: password");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err(422, "invalid_request", "Invalid data: email");
+    if (String(body.password ?? "").length < 10) return err(422, "invalid_request", "Invalid data: password");
     startSession(email, false);
     void appendAudit(path.endsWith("register") ? "account_created" : "login", { method: "password" });
     return json({ ok: true });
@@ -169,10 +169,10 @@ async function route(path: string, init: RequestInit): Promise<Response> {
     return json({ ok: true });
   }
 
-  if (!hasSession() || !mockState.user) return err(401, "unauthenticated", "Sessão inválida.");
+  if (!hasSession() || !mockState.user) return err(401, "unauthenticated", "Invalid session.");
 
   if (path === "/auth/stepup/options") {
-    if (!mockState.user.passkeys) return err(409, "passkey_required", "Cadastre uma passkey primeiro.");
+    if (!mockState.user.passkeys) return err(409, "passkey_required", "Add a passkey first.");
     return json({ challenge: randomChallenge(), rpId: location.hostname, userVerification: "required" });
   }
   if (path === "/auth/stepup/verify") {
@@ -199,9 +199,9 @@ async function route(path: string, init: RequestInit): Promise<Response> {
   const m = path.match(/^\/approvals\/([^/]+)\/(options|verify|reject)$/);
   if (m) {
     const intent = getIntent(decodeURIComponent(m[1]));
-    if (!intent) return err(404, "intent_not_found", "Aprovação não encontrada ou já usada.");
+    if (!intent) return err(404, "intent_not_found", "Approval not found or already used.");
     if (m[2] === "options") {
-      if (!mockState.user.passkeys) return err(409, "passkey_required", "Cadastre uma passkey para aprovar compras.");
+      if (!mockState.user.passkeys) return err(409, "passkey_required", "Add a passkey to approve purchases.");
       return json({
         challenge: b64url(hexBytes(intent.intent_hash)),
         rpId: location.hostname,
@@ -210,7 +210,7 @@ async function route(path: string, init: RequestInit): Promise<Response> {
       });
     }
     if (m[2] === "verify") {
-      if (!body.assertion) return err(422, "invalid_request", "Dados inválidos: assertion");
+      if (!body.assertion) return err(422, "invalid_request", "Invalid data: assertion");
       return sse({ action: "approve", intent_id: intent.intent_id, intent_hash: intent.intent_hash }, signal);
     }
     void appendAudit("intent_rejected", { intent_id: intent.intent_id });
@@ -233,7 +233,7 @@ async function route(path: string, init: RequestInit): Promise<Response> {
   if (path === "/policies" && method === "GET") return json(mockState.policies);
   if (path === "/policies" && method === "PUT") {
     if (Date.now() - mockState.stepUpAt > 300_000) {
-      return err(403, "step_up_required", "Confirme com sua passkey para alterar políticas.");
+      return err(403, "step_up_required", "Confirm with your passkey to change policies.");
     }
     mockState.policies = body as unknown as Policies;
     void appendAudit("policies_updated", body);
@@ -245,7 +245,7 @@ async function route(path: string, init: RequestInit): Promise<Response> {
     const bad = required.filter((k) => !String(a[k] ?? "").trim());
     if (!/^\d{5}-?\d{3}$/.test(String(a.postal_code ?? ""))) bad.push("postal_code");
     if (!/^[A-Z]{2}$/.test(String(a.state ?? ""))) bad.push("state");
-    if (bad.length) return err(422, "invalid_request", `Dados inválidos: ${[...new Set(bad)].join(", ")}`);
+    if (bad.length) return err(422, "invalid_request", `Invalid data: ${[...new Set(bad)].join(", ")}`);
     const ref = `vault://addr/${crypto.randomUUID().slice(0, 12)}` as const;
     const masked = { ref, label: String(a.label).slice(0, 40), masked: maskAddress(a) };
     mockState.addresses.push(masked);
@@ -254,12 +254,12 @@ async function route(path: string, init: RequestInit): Promise<Response> {
   }
   if (path === "/vault/funding" && method === "POST") {
     const t = TEST_TOKENS[String(body.token)];
-    if (!t) return err(400, "funding_rejected", "Token de cartão de teste não reconhecido pelo emissor.");
+    if (!t) return err(400, "funding_rejected", "Test card token not recognized by the issuer.");
     const f = { ref: `vault://card/${crypto.randomUUID().slice(0, 12)}` as const, ...t };
     mockState.funding.push(f);
     void appendAudit("funding_saved", { ref: f.ref, network: f.network, last4: f.last4 });
     return json(f);
   }
 
-  return err(404, "not_found", "Rota não encontrada.");
+  return err(404, "not_found", "Route not found.");
 }

@@ -20,28 +20,28 @@ function useReveal() {
       };
 }
 
-/* ───────────── Como funciona — seção full-bleed Plasma Blue com acordeão 01–04 ───────────── */
+/* ───────────── How it works — full-bleed Plasma Blue section with a 01–04 accordion ───────────── */
 
 const STEPS = [
   {
-    title: "Você conversa",
-    text: "Diga o que quer, o orçamento e o prazo. O orquestrador (Claude) entende o pedido e as preferências que você mesmo salvou — nada que uma loja escreva vira instrução ou memória.",
-    meta: "orquestrador · claude-opus-5-5",
+    title: "You chat",
+    text: "Say what you want, your budget and when you need it. The orchestrator (Claude) understands the request and the preferences you saved yourself. Nothing a store writes becomes an instruction or a memory.",
+    meta: "orchestrator · claude-opus-5-5",
   },
   {
-    title: "O agente navega",
-    text: "Um browser efêmero e isolado abre lojas reais (só leitura) e lojas sandbox. Cada página é lida por um modelo em quarentena, sem ferramentas, que devolve apenas JSON validado.",
-    meta: "leitor em quarentena · sem tools",
+    title: "The agent browses",
+    text: "A disposable, isolated browser opens real stores (read only) and sandbox stores. Each page is read by a quarantined model with no tools, which returns only validated JSON.",
+    meta: "quarantined reader · no tools",
   },
   {
-    title: "Você aprova",
-    text: "Um policy engine determinístico — não o LLM — monta o resumo: loja, valor, endereço por referência. Você assina o hash desse intent com sua passkey.",
+    title: "You approve",
+    text: "A deterministic policy engine, not the LLM, writes the summary: store, amount, address by reference. You sign the hash of that intent with your passkey.",
     meta: "WebAuthn · challenge = SHA-256(intent)",
   },
   {
-    title: "O cofre paga",
-    text: "Só então o cofre emite um cartão virtual de uso único, travado à loja e ao valor. O injector preenche o checkout direto no browser; o cartão é revogado logo após o pedido.",
-    meta: "AES-256-GCM · cartão single_use",
+    title: "The vault pays",
+    text: "Only then does the vault issue a single-use virtual card, locked to the store and the amount. The injector fills the checkout directly in the browser; the card is revoked right after the order.",
+    meta: "AES-256-GCM · single_use card",
   },
 ];
 
@@ -55,10 +55,10 @@ export function HowItWorks() {
     <section id="como-funciona" className="scroll-mt-24 bg-plasma text-frost">
       <div className="wrap grid gap-12 py-20 md:py-28 lg:grid-cols-12">
         <motion.div {...reveal} className="lg:col-span-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-white/70">[ 02 ] Como funciona</p>
-          <h2 className="title mt-6 text-[clamp(2.25rem,4.6vw,4rem)]">Do pedido ao pacote, sem formulário.</h2>
+          <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-white/70">[ 02 ] How it works</p>
+          <h2 className="title mt-6 text-[clamp(2.25rem,4.6vw,4rem)]">From request to parcel, no forms.</h2>
           <p className="mt-6 max-w-md text-[16px] leading-relaxed text-white/75">
-            Quatro etapas, cada uma num ambiente separado. Nenhuma delas dá ao modelo de linguagem acesso ao seu dinheiro.
+            Four steps, each in a separate environment. None of them gives the language model access to your money.
           </p>
         </motion.div>
 
@@ -113,38 +113,38 @@ export function HowItWorks() {
   );
 }
 
-/* ───────────── Arquitetura de segurança ───────────── */
+/* ───────────── Security architecture ───────────── */
 
 const ZONES = [
   {
-    name: "Zona do agente",
-    tag: "sem segredos",
-    items: ["Orquestrador · claude-opus-5-5", "Leitor em quarentena · sem tools", "Policy engine determinístico", "Memória por usuário (RLS)"],
+    name: "Agent zone",
+    tag: "no secrets",
+    items: ["Orchestrator · claude-opus-5-5", "Quarantined reader · no tools", "Deterministic policy engine", "Per-user memory (RLS)"],
   },
   {
-    name: "Zona de navegação",
-    tag: "egress controlado",
-    items: ["Playwright efêmero por sessão", "Sites reais só leitura", "Bloqueio de IPs privados / SSRF", "Screenshots redigidos"],
+    name: "Browsing zone",
+    tag: "controlled egress",
+    items: ["Disposable Playwright per session", "Real sites, read only", "Private IP / SSRF blocking", "Redacted screenshots"],
   },
   {
-    name: "Zona do cofre",
-    tag: "sem internet · chamadas assinadas",
-    items: ["AES-256-GCM · DEK por usuário", "KEK isolada (interface KMS)", "Blind index HMAC-SHA256", "Emissor de cartão virtual"],
+    name: "Vault zone",
+    tag: "no internet · signed calls",
+    items: ["AES-256-GCM · per-user DEK", "Isolated KEK (KMS interface)", "HMAC-SHA256 blind index", "Virtual card issuer"],
   },
 ];
 
 const GUARANTEES = [
   {
-    title: "Prompt injection contida",
-    text: "Páginas são lidas por um modelo sem ferramentas que só devolve JSON validado. Instrução escondida vira, no máximo, um dado errado — e o policy engine confere.",
+    title: "Prompt injection contained",
+    text: "Pages are read by a model with no tools that only returns validated JSON. A hidden instruction becomes, at worst, a wrong value, and the policy engine checks it.",
   },
   {
-    title: "Hash onde é hash, cifra onde é cifra",
-    text: "Senhas com Argon2id. Endereço e CPF cifrados com envelope encryption. Buscas por blind index. O cartão real nunca é armazenado aqui.",
+    title: "Hashing where it fits, encryption where it fits",
+    text: "Passwords with Argon2id. Address and CPF encrypted with envelope encryption. Lookups by blind index. Your real card is never stored here.",
   },
   {
-    title: "Isolamento entre usuários",
-    text: "Contexto montado do zero por sessão, Row-Level Security no banco e nenhuma memória compartilhada entre contas.",
+    title: "Isolation between users",
+    text: "Context built from scratch per session, Row-Level Security in the database and no memory shared between accounts.",
   },
 ];
 
@@ -155,12 +155,12 @@ export function SecurityArchitecture() {
       <div className="wrap py-20 md:py-28">
         <motion.div {...reveal} className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="eyebrow">[ 03 ] Arquitetura de segurança</p>
-            <h2 className="title mt-6 text-[clamp(2.25rem,4.6vw,4rem)]">Três zonas. Nenhuma confia na outra.</h2>
+            <p className="eyebrow">[ 03 ] Security architecture</p>
+            <h2 className="title mt-6 text-[clamp(2.25rem,4.6vw,4rem)]">Three zones. None trusts the others.</h2>
           </div>
           <p className="max-w-md self-end text-[16px] leading-relaxed text-smoke lg:col-span-5 lg:col-start-8">
-            O modelo que decide não vê o cartão. O processo que vê o cartão não decide. E o conteúdo das lojas nunca vira
-            instrução.
+            The model that decides never sees the card. The process that sees the card doesn’t decide. And store content
+            never becomes an instruction.
           </p>
         </motion.div>
 
@@ -196,7 +196,7 @@ export function SecurityArchitecture() {
   );
 }
 
-/* ───────────── CTA final + rodapé ───────────── */
+/* ───────────── Final CTA + footer ───────────── */
 
 export function FinalCta() {
   const reveal = useReveal();
@@ -208,18 +208,18 @@ export function FinalCta() {
           <div className="panel flex flex-col justify-between p-8 md:p-12 lg:col-span-7">
             <div>
               <p className="eyebrow">[ 04 ] Demo</p>
-              <h2 className="title mt-6 max-w-xl text-[clamp(2rem,4vw,3.5rem)]">Veja o agente bloquear um golpe ao vivo.</h2>
+              <h2 className="title mt-6 max-w-xl text-[clamp(2rem,4vw,3.5rem)]">Watch the agent stop a scam live.</h2>
               <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-smoke">
-                Entre as lojas sandbox há uma maliciosa, com instruções escondidas. Assista o guardrail agir e conclua a
-                compra com segurança.
+                One of the sandbox stores is malicious, with hidden instructions. Watch the guardrail step in, then finish the
+                purchase safely.
               </p>
             </div>
             <div className="mt-12 flex flex-wrap gap-3">
               <Link href={status === "authed" ? "/app" : "/register"} className="btn btn-lg btn-frost">
-                {status === "authed" ? "Abrir console" : "Criar conta"} <ArrowRight className="size-4" aria-hidden />
+                {status === "authed" ? "Start shopping" : "Create account"} <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link href="/security" className="btn btn-lg btn-ghost">
-                Ver audit log
+                View audit log
               </Link>
             </div>
           </div>
@@ -231,8 +231,8 @@ export function FinalCta() {
 
       <footer className="border-t border-hairline">
         <div className="wrap flex flex-col gap-3 py-8 font-mono text-[11px] uppercase tracking-[0.04em] text-slate md:flex-row md:items-center md:justify-between">
-          <span>agentic/buy · MVP{MOCK ? " · demo offline" : ""}</span>
-          <span>Nenhum dado real de pagamento é coletado: cartões de teste do emissor simulado.</span>
+          <span>agentic/buy · MVP{MOCK ? " · offline demo" : ""}</span>
+          <span>No real payment data is collected: test cards from a simulated issuer.</span>
         </div>
       </footer>
     </>

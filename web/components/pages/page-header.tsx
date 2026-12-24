@@ -40,12 +40,12 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   return (
     <div role="alert" className="panel flex flex-col gap-4 border-danger/40 p-6 sm:flex-row sm:items-center">
       <div className="flex-1">
-        <p className="eyebrow text-danger">Erro</p>
+        <p className="eyebrow text-danger">Error</p>
         <p className="mt-2 text-[15px] text-ash">{message}</p>
       </div>
       {onRetry && (
         <button type="button" onClick={onRetry} className="btn btn-outline">
-          <RotateCw className="size-3.5" aria-hidden /> Tentar de novo
+          <RotateCw className="size-3.5" aria-hidden /> Try again
         </button>
       )}
     </div>
@@ -55,7 +55,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 export function EmptyState({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
   return (
     <div className="panel-flat p-8 md:p-12">
-      <p className="eyebrow">Vazio</p>
+      <p className="eyebrow">Empty</p>
       <h2 className="title mt-4 text-[28px]">{title}</h2>
       <p className="mt-3 max-w-lg text-[15px] text-smoke">{text}</p>
       {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
@@ -63,7 +63,7 @@ export function EmptyState({ title, text, children }: { title: string; text: str
   );
 }
 
-export function LoadingRows({ rows = 4, label = "Carregando…" }: { rows?: number; label?: string }) {
+export function LoadingRows({ rows = 4, label = "Loading…" }: { rows?: number; label?: string }) {
   return (
     <div aria-busy="true">
       <p role="status" className="sr-only">

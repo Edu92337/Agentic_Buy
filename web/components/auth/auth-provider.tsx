@@ -17,8 +17,8 @@ type AuthCtx = {
 const Ctx = createContext<AuthCtx | null>(null);
 
 /**
- * Sessão do usuário. A fonte da verdade é o cookie HttpOnly `ab_session` (o JS não o lê);
- * aqui só guardamos em memória o resultado de GET /me (id e e-mail).
+ * User session. The source of truth is the HttpOnly `ab_session` cookie (JS can't read it);
+ * here we only keep the GET /me result (id and email) in memory.
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
@@ -77,7 +77,7 @@ export function useAuth(): AuthCtx {
   return v;
 }
 
-/** Protege páginas do app: sem sessão → /login?next=…; API fora do ar → estado de erro. */
+/** Guards app pages: no session → /login?next=…; API down → error state. */
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { status, refresh } = useAuth();
   const router = useRouter();
@@ -92,14 +92,14 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   if (status === "offline") {
     return (
       <main className="wrap flex flex-1 flex-col justify-center py-20" role="alert">
-        <p className="eyebrow">API indisponível</p>
-        <h1 className="title mt-3 max-w-xl text-4xl">Não consegui falar com o backend.</h1>
+        <p className="eyebrow">API unavailable</p>
+        <h1 className="title mt-3 max-w-xl text-4xl">Couldn’t reach the backend.</h1>
         <p className="mt-4 max-w-xl text-smoke">
-          Verifique se a API está rodando em 127.0.0.1:8000 ou rode a demo offline com <code className="font-mono text-ash">NEXT_PUBLIC_MOCK=1</code>.
+          Check that the API is running on 127.0.0.1:8000, or run the offline demo with <code className="font-mono text-ash">NEXT_PUBLIC_MOCK=1</code>.
         </p>
         <div className="mt-8">
           <button type="button" className="btn btn-outline" onClick={() => void refresh()}>
-            Tentar de novo
+            Try again
           </button>
         </div>
       </main>
@@ -109,7 +109,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   return (
     <main className="wrap flex flex-1 flex-col py-20" aria-busy="true">
       <p className="eyebrow" role="status">
-        Verificando sessão…
+        Checking your session…
       </p>
       <div className="mt-6 h-10 w-72 animate-pulse bg-graphite" />
       <div className="mt-4 h-4 w-96 max-w-full animate-pulse bg-graphite" />

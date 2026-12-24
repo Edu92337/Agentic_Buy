@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
 const LINKS = [
-  { href: "/app", label: "Console" },
-  { href: "/orders", label: "Pedidos" },
-  { href: "/vault", label: "Cofre" },
-  { href: "/security", label: "Segurança" },
+  { href: "/app", label: "Shop" },
+  { href: "/orders", label: "Orders" },
+  { href: "/vault", label: "Vault" },
+  { href: "/security", label: "Security" },
 ];
 
 function Announcement() {
@@ -21,10 +21,10 @@ function Announcement() {
     <div className="bg-lime text-void">
       <div className="wrap flex h-8 items-center gap-3 font-mono text-[11px] uppercase tracking-[0.04em]">
         <span className="truncate">
-          {MOCK ? "Demo offline · backend simulado no navegador" : "MVP · checkout só em lojas sandbox · cartão virtual de uso único"}
+          {MOCK ? "Offline demo · backend simulated in the browser" : "MVP · checkout only in sandbox stores · single-use virtual card"}
         </span>
         <Link href="/security" className="ml-auto hidden shrink-0 items-center gap-1 underline-offset-4 hover:underline sm:flex">
-          Como protegemos seus dados <ArrowUpRight className="size-3" aria-hidden />
+          How we protect your data <ArrowUpRight className="size-3" aria-hidden />
         </Link>
       </div>
     </div>
@@ -56,12 +56,12 @@ export function SiteNav() {
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-10 focus:z-[60] focus:bg-frost focus:px-3 focus:py-2 focus:text-void"
       >
-        Pular para o conteúdo
+        Skip to content
       </a>
       <Announcement />
-      <nav aria-label="Principal" className="border-b border-hairline bg-void">
+      <nav aria-label="Main" className="border-b border-hairline bg-void">
         <div className="wrap flex h-14 items-center gap-8">
-          <Link href="/" aria-label="Agentic Buy — início" className="shrink-0">
+          <Link href="/" aria-label="Agentic Buy — home" className="shrink-0">
             <Logo />
           </Link>
           <ul className="hidden items-center gap-1 md:flex">
@@ -92,16 +92,16 @@ export function SiteNav() {
                   {me?.email}
                 </span>
                 <button type="button" onClick={() => void logout()} className="btn btn-sm btn-ghost">
-                  <LogOut className="size-3.5" aria-hidden /> Sair
+                  <LogOut className="size-3.5" aria-hidden /> Sign out
                 </button>
               </>
             ) : status === "anon" || status === "offline" ? (
               <>
                 <Link href="/login" className="btn btn-sm btn-ghost">
-                  Entrar
+                  Sign in
                 </Link>
                 <Link href="/register" className="btn btn-sm btn-outline">
-                  Criar conta
+                  Create account
                 </Link>
               </>
             ) : (
@@ -141,16 +141,16 @@ export function SiteNav() {
                   <>
                     <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-slate">{me?.email}</span>
                     <button type="button" onClick={() => void logout()} className="btn btn-sm btn-outline">
-                      Sair
+                      Sign out
                     </button>
                   </>
                 ) : (
                   <>
                     <Link href="/login" className="btn btn-sm btn-outline flex-1">
-                      Entrar
+                      Sign in
                     </Link>
                     <Link href="/register" className="btn btn-sm btn-frost flex-1">
-                      Criar conta
+                      Create account
                     </Link>
                   </>
                 )}

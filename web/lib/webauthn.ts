@@ -22,7 +22,7 @@ export const supportsPasskeys = () => MOCK || (typeof window !== "undefined" && 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function hexToBytes(hex: string): Uint8Array {
-  if (!/^[0-9a-f]*$/i.test(hex) || hex.length % 2) throw new Error("hex inválido");
+  if (!/^[0-9a-f]*$/i.test(hex) || hex.length % 2) throw new Error("invalid hex");
   const out = new Uint8Array(hex.length / 2);
   for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
   return out;
@@ -37,15 +37,15 @@ export function passkeyError(err: unknown): string {
   const name = err instanceof WebAuthnError ? (err.cause as Error | undefined)?.name ?? err.name : (err as Error)?.name;
   switch (name) {
     case "NotAllowedError":
-      return "A passkey foi cancelada ou expirou. Tente de novo.";
+      return "The passkey prompt was cancelled or timed out. Try again.";
     case "InvalidStateError":
-      return "Este dispositivo já tem uma passkey para esta conta.";
+      return "This device already has a passkey for this account.";
     case "SecurityError":
-      return "Origem não permitida para passkeys (use https ou localhost).";
+      return "This origin isn't allowed for passkeys (use https or localhost).";
     case "AbortError":
-      return "Operação cancelada.";
+      return "Cancelled.";
     default:
-      return err instanceof Error && err.message ? err.message : "Falha na passkey.";
+      return err instanceof Error && err.message ? err.message : "Passkey failed.";
   }
 }
 
@@ -88,7 +88,7 @@ export async function stepUp(): Promise<void> {
 
 export class ChallengeMismatchError extends Error {
   constructor() {
-    super("O desafio recebido não corresponde ao hash do intent exibido. Aprovação recusada por segurança.");
+    super("The challenge received doesn't match the hash of the request shown. Approval refused for safety.");
     this.name = "ChallengeMismatchError";
   }
 }

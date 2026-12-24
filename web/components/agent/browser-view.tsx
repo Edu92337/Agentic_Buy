@@ -23,7 +23,7 @@ function Redacted({ label }: { label: string }) {
   );
 }
 
-/** Representação esquemática quando o backend não envia screenshot. */
+/** Schematic view when the backend sends no screenshot. */
 function Schematic({ frame, quarantined }: { frame: Frame; quarantined: boolean }) {
   switch (frame.view) {
     case "search":
@@ -57,7 +57,7 @@ function Schematic({ frame, quarantined }: { frame: Frame; quarantined: boolean 
         <div className="space-y-2.5 p-4">
           {frame.view === "payment" && (
             <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.04em] text-ok">
-              <Lock className="size-3" aria-hidden /> preenchido pelo injector do cofre
+              <Lock className="size-3" aria-hidden /> filled in by the vault injector
             </p>
           )}
           <div className={frame.view === "payment" ? "grid grid-cols-2 gap-2.5" : "space-y-2.5"}>
@@ -72,7 +72,7 @@ function Schematic({ frame, quarantined }: { frame: Frame; quarantined: boolean 
       return (
         <div className="flex flex-col gap-2 p-6">
           <CheckCircle2 className="size-7 text-ok" aria-hidden />
-          <p className="text-[14px] text-frost">Pedido confirmado</p>
+          <p className="text-[14px] text-frost">Order confirmed</p>
           <Skeleton className="h-2 w-40" />
         </div>
       );
@@ -85,7 +85,7 @@ function Screenshot({ src, frame }: { src: string; frame: Frame }) {
   return (
     <Image
       src={src}
-      alt={`Captura redigida de ${frame.domain}: ${frame.title}`}
+      alt={`Redacted capture of ${frame.domain}: ${frame.title}`}
       fill
       unoptimized
       sizes="420px"
@@ -103,12 +103,12 @@ export function BrowserView({ frame, busy, blockedDomains }: { frame: Frame | nu
   return (
     <section
       className={cn("panel relative overflow-hidden", quarantined && "border-danger/50")}
-      aria-label="Browser isolado do agente"
+      aria-label="Agent's isolated browser"
     >
       <div className="flex items-center gap-2 border-b border-hairline px-3 py-2">
         <div className="flex min-w-0 flex-1 items-center gap-2 bg-void px-2.5 py-1.5 font-mono text-[11px]">
           {quarantined ? (
-            <ShieldAlert className="size-3 shrink-0 text-danger" aria-label="Página em quarentena" />
+            <ShieldAlert className="size-3 shrink-0 text-danger" aria-label="Quarantined page" />
           ) : (
             <Lock className="size-3 shrink-0 text-smoke" aria-hidden />
           )}
@@ -133,14 +133,14 @@ export function BrowserView({ frame, busy, blockedDomains }: { frame: Frame | nu
           ) : (
             <motion.div key="empty" className="dot-grid absolute inset-0 flex items-end p-4" exit={{ opacity: 0 }}>
               <p className="max-w-[220px] font-mono text-[11px] uppercase tracking-[0.04em] text-slate">
-                Browser efêmero aguardando a primeira tarefa
+                Disposable browser, waiting for the first task
               </p>
             </motion.div>
           )}
         </AnimatePresence>
         {busy && <div className="scan-line pointer-events-none absolute inset-x-0 top-0 h-1/3" aria-hidden />}
         {quarantined && (
-          <span className="tag absolute right-2 top-2 border-danger/50 bg-void text-danger">quarentena</span>
+          <span className="tag absolute right-2 top-2 border-danger/50 bg-void text-danger">quarantine</span>
         )}
         {frame && frame.redacted_fields.length > 0 && (
           <span className="tag absolute bottom-2 left-2 bg-void">

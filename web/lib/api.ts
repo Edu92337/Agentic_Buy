@@ -42,7 +42,7 @@ function normMe(r: Raw): Me {
 function normFunding(r: unknown): FundingSource | null {
   const f = (Array.isArray(r) ? r.at(-1) : r) as Raw | null | undefined;
   if (!f || typeof f !== "object" || typeof f.ref !== "string") return null;
-  return { ref: f.ref as FundingSource["ref"], network: str(f.network, "Cartão"), last4: str(f.last4, "••••"), label: str(f.label) || undefined };
+  return { ref: f.ref as FundingSource["ref"], network: str(f.network, "Card"), last4: str(f.last4, "••••"), label: str(f.label) || undefined };
 }
 
 function normOrder(r: Raw): OrderRow {
@@ -98,24 +98,24 @@ export class ApiError extends Error {
 }
 
 const FRIENDLY: Record<number, string> = {
-  400: "Requisição inválida.",
-  401: "Sua sessão expirou. Entre novamente.",
-  403: "Ação não permitida.",
-  404: "Não encontrado.",
-  409: "Conflito: os dados mudaram. Recarregue e tente de novo.",
-  422: "Alguns campos estão inválidos.",
-  429: "Muitas tentativas. Aguarde um pouco.",
-  500: "Erro interno do servidor.",
-  502: "API indisponível no momento.",
-  503: "API indisponível no momento.",
+  400: "Invalid request.",
+  401: "Your session expired. Please sign in again.",
+  403: "Action not allowed.",
+  404: "Not found.",
+  409: "Conflict: the data changed. Reload and try again.",
+  422: "Some fields are invalid.",
+  429: "Too many attempts. Please wait a moment.",
+  500: "Internal server error.",
+  502: "The API is unavailable right now.",
+  503: "The API is unavailable right now.",
 };
 
 export function errorMessage(err: unknown): string {
   if (err instanceof ApiError) return err.message;
-  if (err instanceof DOMException && err.name === "AbortError") return "Operação cancelada.";
-  if (err instanceof TypeError) return "Não foi possível falar com a API. Verifique se o backend está rodando.";
+  if (err instanceof DOMException && err.name === "AbortError") return "Cancelled.";
+  if (err instanceof TypeError) return "Couldn't reach the API. Check that the backend is running.";
   if (err instanceof Error && err.message) return err.message;
-  return "Erro inesperado.";
+  return "Unexpected error.";
 }
 
 function readCookie(name: string): string | null {
@@ -182,7 +182,7 @@ async function send(path: string, init: Init, refreshCsrf: boolean): Promise<Res
 
 async function toError(res: Response): Promise<ApiError> {
   let code = `http_${res.status}`;
-  let message = FRIENDLY[res.status] ?? `Erro ${res.status}.`;
+  let message = FRIENDLY[res.status] ?? `Error ${res.status}.`;
   try {
     const body = (await res.json()) as { error?: unknown; message?: unknown };
     if (typeof body.error === "string") code = body.error.slice(0, 64);
@@ -233,7 +233,7 @@ export async function streamEvents(
 ): Promise<void> {
   const res = await transport(path, { method: "POST", body: body ?? {}, signal, accept: "text/event-stream" });
   if (!res.ok) throw await toError(res);
-  if (!res.body) throw new ApiError(502, "no_body", "Resposta sem stream.");
+  if (!res.body) throw new ApiError(502, "no_body", "Response had no stream.");
 
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";

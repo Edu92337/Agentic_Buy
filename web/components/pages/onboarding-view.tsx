@@ -31,7 +31,7 @@ function Step({
           {title}
           {done && (
             <span className="tag border-ok/50 text-ok">
-              <Check className="size-3" aria-hidden /> feito
+              <Check className="size-3" aria-hidden /> done
             </span>
           )}
         </h2>
@@ -64,16 +64,16 @@ function PasskeyStep() {
   return (
     <Step n="01" title="Passkey" done={has}>
       {has ? (
-        <p className="text-[15px] text-smoke">Sua conta já tem uma passkey. É ela que assina cada compra.</p>
+        <p className="text-[15px] text-smoke">Your account already has a passkey. It signs every purchase.</p>
       ) : (
         <div className="space-y-4">
           <p className="max-w-xl text-[15px] text-smoke">
-            Você entrou com senha. Para aprovar compras é obrigatório ter uma passkey: o pagamento só acontece com uma
-            assinatura WebAuthn sobre o hash do pedido.
+            You signed in with a password. Approving purchases requires a passkey: payment only happens with a
+            WebAuthn signature over the order hash.
           </p>
           <button type="button" onClick={add} className="btn btn-lg btn-frost" disabled={busy}>
             {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Fingerprint className="size-4" aria-hidden />}
-            Registrar passkey
+            Add a passkey
           </button>
           {error && (
             <p role="alert" className="border-l-2 border-danger pl-3 text-[14px] text-danger">
@@ -100,14 +100,14 @@ export function OnboardingView() {
   return (
     <Shell>
       <PageHeader
-        eyebrow="Configuração · 3 passos"
-        title="Prepare o cofre."
-        sub="Endereço e fonte de pagamento ficam cifrados num serviço isolado. Depois de salvos, nem esta tela mostra os dados de novo — só máscaras e referências."
+        eyebrow="Setup · 3 steps"
+        title="Set up your vault."
+        sub="Your address and payment source are encrypted in an isolated service. Once saved, not even this screen shows them again: only masks and references."
       />
 
       {summary.loading && !summary.data ? (
         <div className="mt-10">
-          <LoadingRows rows={3} label="Carregando cofre…" />
+          <LoadingRows rows={3} label="Loading vault…" />
         </div>
       ) : summary.error && !summary.data ? (
         <div className="mt-10">
@@ -117,10 +117,10 @@ export function OnboardingView() {
         <>
           <PasskeyStep />
 
-          <Step n="02" title="Endereço de entrega" done={hasAddress}>
+          <Step n="02" title="Delivery address" done={hasAddress}>
             {justSavedAddr && (
               <div className="mb-8 space-y-3" aria-live="polite">
-                <p className="eyebrow text-ok">Salvo no cofre</p>
+                <p className="eyebrow text-ok">Saved in the vault</p>
                 <MaskedAddressCard a={justSavedAddr} />
               </div>
             )}
@@ -139,15 +139,15 @@ export function OnboardingView() {
                 }}
               />
             )}
-            {hasAddress && <p className="text-[14px] text-smoke">Outros endereços podem ser adicionados no Cofre.</p>}
+            {hasAddress && <p className="text-[14px] text-smoke">You can add more addresses in the Vault.</p>}
           </Step>
 
-          <Step n="03" title="Fonte de pagamento" done={!!funding}>
+          <Step n="03" title="Payment source" done={!!funding}>
             {funding ? (
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center" aria-live="polite">
                 <FundingCard f={funding} />
                 <p className="max-w-sm text-[14px] text-smoke">
-                  Cada compra gera um cartão virtual de uso único derivado desta fonte, travado à loja e ao valor aprovado.
+                  Each purchase creates a single-use virtual card from this source, locked to the store and the approved amount.
                 </p>
               </div>
             ) : (
@@ -158,10 +158,10 @@ export function OnboardingView() {
           <div className="flex flex-col gap-4 pt-10 sm:flex-row sm:items-center">
             {ready ? (
               <Link href="/app" className="btn btn-lg btn-lime">
-                Fazer a primeira compra <ArrowRight className="size-4" aria-hidden />
+                Make your first purchase <ArrowRight className="size-4" aria-hidden />
               </Link>
             ) : (
-              <p className="text-[14px] text-smoke">Conclua os passos acima para liberar compras.</p>
+              <p className="text-[14px] text-smoke">Finish the steps above to start buying.</p>
             )}
           </div>
         </>
