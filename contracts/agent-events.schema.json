@@ -1,0 +1,573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-buy.local/contracts/agent-events.schema.json",
+  "title": "AgentEvent",
+  "description": "Eventos SSE enviados do backend do agente para a UI. Nenhum evento pode conter PAN, CVV, validade, endereço completo ou CPF: apenas referências opacas (vault://...) e máscaras.",
+  "type": "object",
+  "required": [
+    "type",
+    "id",
+    "ts"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "session",
+        "thought",
+        "message",
+        "tool_call",
+        "browser_frame",
+        "product_results",
+        "offers",
+        "guardrail_block",
+        "approval_required",
+        "order_confirmed",
+        "error",
+        "done"
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "integer",
+      "description": "epoch ms"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "session"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        }
+      },
+      "required": [
+        "session_id",
+        "phase"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "thought"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 400
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "message"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "tool_call"
+        },
+        "call_id": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "done",
+            "blocked"
+          ]
+        },
+        "actor": {
+          "enum": [
+            "orchestrator",
+            "quarantine",
+            "policy",
+            "vault",
+            "injector"
+          ]
+        }
+      },
+      "required": [
+        "call_id",
+        "tool",
+        "phase",
+        "label",
+        "status",
+        "actor"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "browser_frame"
+        },
+        "url": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "view": {
+          "enum": [
+            "search",
+            "product",
+            "cart",
+            "checkout",
+            "payment",
+            "confirmation"
+          ]
+        },
+        "redacted_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "screenshot_url": {
+          "type": "string",
+          "pattern": "^/frames/[A-Za-z0-9_-]+\\.png$",
+          "description": "PNG já redigido servido por GET /frames/{id}.png (exige sessão). Opcional."
+        }
+      },
+      "required": [
+        "url",
+        "domain",
+        "title",
+        "view",
+        "redacted_fields"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "product_results"
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Product"
+          }
+        }
+      },
+      "required": [
+        "products"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "offers"
+        },
+        "product_id": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "offers": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "product_id",
+              "store",
+              "domain",
+              "url",
+              "price_cents",
+              "verified",
+              "source",
+              "checked_at"
+            ],
+            "properties": {
+              "product_id": {
+                "type": "string"
+              },
+              "store": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "domain": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 300,
+                "description": "https para sites reais/web; origem local para lojas parceiras"
+              },
+              "price_cents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "verified": {
+                "type": "boolean",
+                "description": "false = preço anunciado por busca na web, não lido na loja"
+              },
+              "source": {
+                "enum": [
+                  "sandbox",
+                  "real",
+                  "web"
+                ]
+              },
+              "checked_at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "product_id",
+        "offers"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "guardrail_block"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "source_domain": {
+          "type": "string"
+        },
+        "excerpt": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Trecho neutralizado (já escapado) para exibição"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "action": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule",
+        "source_domain",
+        "excerpt",
+        "severity",
+        "action"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "approval_required"
+        },
+        "intent": {
+          "$ref": "#/$defs/CheckoutIntent"
+        }
+      },
+      "required": [
+        "intent"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "order_confirmed"
+        },
+        "order": {
+          "type": "object",
+          "required": [
+            "order_id",
+            "merchant",
+            "total_cents",
+            "eta",
+            "audit_hash"
+          ],
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "merchant": {
+              "type": "string"
+            },
+            "total_cents": {
+              "type": "integer"
+            },
+            "eta": {
+              "type": "string"
+            },
+            "audit_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      },
+      "required": [
+        "order"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "message"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "done"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "Phase": {
+      "enum": [
+        "discover",
+        "cart",
+        "checkout",
+        "pay",
+        "done"
+      ]
+    },
+    "Product": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "store",
+        "domain",
+        "price_cents",
+        "currency",
+        "rating",
+        "shipping_days",
+        "trust_score"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "store": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "price_cents": {
+          "type": "integer"
+        },
+        "currency": {
+          "const": "BRL"
+        },
+        "rating": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "reviews": {
+          "type": "integer"
+        },
+        "shipping_days": {
+          "type": "integer"
+        },
+        "trust_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "maxItems": 4
+        },
+        "hue": {
+          "type": "integer",
+          "description": "cor do placeholder visual (mock)"
+        },
+        "source": {
+          "enum": [
+            "sandbox",
+            "real",
+            "web"
+          ],
+          "description": "real = site real só-leitura; web = achado pela busca na web (preço pode não estar verificado)"
+        },
+        "purchasable": {
+          "type": "boolean",
+          "description": "true só para lojas parceiras (sandbox), onde o agente compra"
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^https://",
+          "description": "link público do produto (apenas source=real)"
+        }
+      }
+    },
+    "CheckoutIntent": {
+      "type": "object",
+      "required": [
+        "intent_id",
+        "intent_hash",
+        "merchant",
+        "domain",
+        "item",
+        "subtotal_cents",
+        "shipping_cents",
+        "total_cents",
+        "card",
+        "address",
+        "checks",
+        "expires_in_s"
+      ],
+      "properties": {
+        "intent_id": {
+          "type": "string"
+        },
+        "intent_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 do intent canônico; é o challenge do WebAuthn"
+        },
+        "merchant": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "item": {
+          "$ref": "#/$defs/Product"
+        },
+        "subtotal_cents": {
+          "type": "integer"
+        },
+        "shipping_cents": {
+          "type": "integer"
+        },
+        "total_cents": {
+          "type": "integer"
+        },
+        "card": {
+          "type": "object",
+          "required": [
+            "ref",
+            "network",
+            "last4",
+            "locks"
+          ],
+          "properties": {
+            "ref": {
+              "type": "string",
+              "pattern": "^vault://card/"
+            },
+            "network": {
+              "type": "string"
+            },
+            "last4": {
+              "type": "string",
+              "pattern": "^[0-9]{4}$"
+            },
+            "locks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "address": {
+          "type": "object",
+          "required": [
+            "ref",
+            "label",
+            "masked"
+          ],
+          "properties": {
+            "ref": {
+              "type": "string",
+              "pattern": "^vault://addr/"
+            },
+            "label": {
+              "type": "string"
+            },
+            "masked": {
+              "type": "string"
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "rule",
+              "ok",
+              "detail"
+            ],
+            "properties": {
+              "rule": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "expires_in_s": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}
