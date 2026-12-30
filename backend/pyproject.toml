@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "agentic-buy-backend"
 version = "0.1.0"
@@ -21,6 +25,22 @@ dependencies = [
   "honcho>=2.0",
   "python-multipart>=0.0.9",
   "cbor2>=5.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+  "agent*",
+  "api*",
+  "browser*",
+  "common*",
+  "db*",
+  "devtools*",
+  "injector*",
+  "issuer_sim*",
+  "policy*",
+  "scripts*",
+  "vault*",
 ]
 
 [project.optional-dependencies]

@@ -1,0 +1,72 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agentic_buy
+      POSTGRES_USER: ab_admin
+      POSTGRES_PASSWORD: agentic_buy_admin
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/10-agentic-buy.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ab_admin -d agentic_buy"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      AB_ENV: dev
+      AGENTIC_LLM: scripted
+      AB_REAL_SOURCES: "0"
+      DATABASE_ADMIN_URL: postgresql://ab_admin:agentic_buy_admin@db:5432/agentic_buy
+      DATABASE_URL: postgresql://ab_app:agentic_buy_app@db:5432/agentic_buy
+      VAULT_DATABASE_URL: postgresql://ab_vault:agentic_buy_vault@db:5432/agentic_buy
+      VAULT_URL: http://127.0.0.1:8200
+      ISSUER_URL: http://127.0.0.1:8300
+      WEBAUTHN_RP_ID: localhost
+      WEBAUTHN_RP_NAME: Agentic Buy
+      WEBAUTHN_ORIGIN: http://localhost:3000
+    volumes:
+      - backend-secrets:/app/backend/.secrets
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "orbita.localhost:127.0.0.1"
+      - "lumen.localhost:127.0.0.1"
+      - "kairos.localhost:127.0.0.1"
+      - "megaofertas.localhost:127.0.0.1"
+    shm_size: 1gb
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        API_ORIGIN: http://backend:8000
+        NEXT_PUBLIC_MOCK: "0"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  backend-secrets:

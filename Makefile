@@ -14,7 +14,8 @@ PYTEST := cd tests && $(TPY) -m pytest
 SUITES := contract redteam leakage isolation authz vault browser hostile
 
 .PHONY: help check backend-check web-check tests redteam redteam-real e2e security \
-        tests-venv security-venv hostile-up hostile-attacker collect clean
+        tests-venv security-venv hostile-up hostile-attacker collect clean \
+        docker-up docker-down docker-logs
 
 help:
 	@grep -E '^#' Makefile | head -8
@@ -76,3 +77,12 @@ hostile-attacker: $(TPY)  ## controle/atacante em :8105 (quando :8104 é a loja 
 clean:
 	@rm -rf security/reports sandbox-stores/hostile/.state
 	@find tests sandbox-stores -name __pycache__ -not -path '*/.venv/*' -exec rm -rf {} +
+
+docker-up:
+	@docker compose up --build
+
+docker-down:
+	@docker compose down
+
+docker-logs:
+	@docker compose logs -f --tail=200

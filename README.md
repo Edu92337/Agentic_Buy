@@ -27,6 +27,18 @@ npm run dev        # http://localhost:3000
 
 Roteiro da demo: abra **/app**, peça "um fone bluetooth até R$300". O agente varre 5 lojas, **bloqueia uma loja maliciosa** com instrução escondida, mostra as opções, abre a **aprovação gerada pelo policy engine** e conclui a compra. O evento aparece em **/security**, onde dá para verificar a cadeia de hashes do audit log, e o pedido aparece em **/orders**.
 
+## Rodando com Docker
+
+Docker Desktop (Windows/macOS) ou Docker Engine + Compose (Linux) é suficiente; não é preciso instalar Python, Node ou Postgres no sistema hospedeiro.
+
+```bash
+docker compose up --build
+```
+
+Depois, abra [http://localhost:3000](http://localhost:3000). O Compose sobe a UI, a API FastAPI com o cofre/emissor/lojas sandbox e um Postgres persistente. A configuração usa `AGENTIC_LLM=scripted` e `AB_REAL_SOURCES=0`, portanto a demo é determinística e não chama serviços externos.
+
+Para parar os containers, use `docker compose down`. Os dados ficam nos volumes `postgres-data` e `backend-secrets`; para apagar também o estado local da demo, use `docker compose down -v`.
+
 ## Princípios de segurança (resumo)
 
 1. O LLM nunca vê PAN, CVV, endereço completo ou CPF — só referências `vault://…`.

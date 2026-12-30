@@ -1,0 +1,32 @@
+FROM python:3.11-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# The backend launches an ephemeral Chromium for the browser runner.
+COPY backend /app/backend
+COPY contracts /app/contracts
+COPY sandbox-stores /app/sandbox-stores
+
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir -e "/app/backend[dev]" \
+    && python -m playwright install --with-deps chromium \
+    && useradd --create-home --shell /bin/sh agentic \
+    && mkdir -p /app/backend/.secrets \
+    && chown -R agentic:agentic /app /ms-playwright
+
+COPY docker/backend-entrypoint.sh /usr/local/bin/agentic-buy-backend
+RUN chmod 0755 /usr/local/bin/agentic-buy-backend
+
+USER agentic
+
+EXPOSE 8000
+
+ENTRYPOINT ["/usr/local/bin/agentic-buy-backend"]

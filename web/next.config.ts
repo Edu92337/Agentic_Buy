@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 /** Origem da API FastAPI (MVP.md §3). Lida no build — `/api/*` é reescrito para cá (cookies same-origin). */
@@ -20,6 +21,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Permite executar a UI em uma imagem pequena, sem carregar o ambiente de build.
+  output: "standalone",
+  outputFileTracingRoot: path.join(__dirname),
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
