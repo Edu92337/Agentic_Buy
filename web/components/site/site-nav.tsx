@@ -18,10 +18,10 @@ const LINKS = [
 
 function Announcement() {
   return (
-    <div className="bg-lime text-void">
-      <div className="wrap flex h-8 items-center gap-3 font-mono text-[11px] uppercase tracking-[0.04em]">
+    <div className="bg-sunken text-soft">
+      <div className="wrap flex h-8 items-center gap-3 text-xs">
         <span className="truncate">
-          {MOCK ? "Offline demo · backend simulated in the browser" : "MVP · checkout only in sandbox stores · single-use virtual card"}
+          {MOCK ? "Offline demo: the backend is simulated in your browser" : "Demo: checkout works only in sandbox stores"}
         </span>
         <Link href="/security" className="ml-auto hidden shrink-0 items-center gap-1 underline-offset-4 hover:underline sm:flex">
           How we protect your data <ArrowUpRight className="size-3" aria-hidden />
@@ -54,12 +54,12 @@ export function SiteNav() {
     <header className="sticky top-0 z-50">
       <a
         href="#conteudo"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-10 focus:z-[60] focus:bg-frost focus:px-3 focus:py-2 focus:text-void"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-10 focus:z-[60] focus:bg-strong focus:px-3 focus:py-2 focus:text-ground"
       >
         Skip to content
       </a>
       <Announcement />
-      <nav aria-label="Main" className="border-b border-hairline bg-void">
+      <nav aria-label="Main" className="border-b border-line bg-ground">
         <div className="wrap flex h-14 items-center gap-8">
           <Link href="/" aria-label="Agentic Buy — home" className="shrink-0">
             <Logo />
@@ -73,12 +73,12 @@ export function SiteNav() {
                     href={l.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative flex h-14 items-center px-3 font-mono text-[11.5px] uppercase tracking-[0.04em] transition-colors",
-                      active ? "text-frost" : "text-smoke hover:text-frost",
+                      "relative flex h-14 items-center px-3 text-sm font-medium transition-colors",
+                      active ? "text-strong" : "text-soft hover:text-strong",
                     )}
                   >
                     {l.label}
-                    {active && <span className="absolute inset-x-3 bottom-0 h-px bg-frost" aria-hidden />}
+                    {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-action" aria-hidden />}
                   </Link>
                 </li>
               );
@@ -88,7 +88,7 @@ export function SiteNav() {
           <div className="ml-auto hidden items-center gap-3 md:flex">
             {authed ? (
               <>
-                <span className="max-w-[220px] truncate font-mono text-[11px] tracking-[0.04em] text-slate" title={me?.email}>
+                <span className="max-w-[220px] truncate text-sm text-quiet" title={me?.email}>
                   {me?.email}
                 </span>
                 <button type="button" onClick={() => void logout()} className="btn btn-sm btn-ghost">
@@ -105,7 +105,7 @@ export function SiteNav() {
                 </Link>
               </>
             ) : (
-              <span className="h-8 w-32 animate-pulse bg-graphite" aria-hidden />
+              <span className="h-8 w-32 animate-pulse bg-surface" aria-hidden />
             )}
           </div>
 
@@ -122,14 +122,14 @@ export function SiteNav() {
         </div>
 
         {open && (
-          <div id="menu-mobile" className="border-t border-hairline bg-void md:hidden">
-            <ul className="wrap divide-y divide-hairline">
+          <div id="menu-mobile" className="border-t border-line bg-ground md:hidden">
+            <ul className="wrap divide-y divide-line">
               {LINKS.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
                     aria-current={pathname.startsWith(l.href) ? "page" : undefined}
-                    className="flex h-12 items-center justify-between font-mono text-[12px] uppercase tracking-[0.04em] text-ash aria-[current=page]:text-frost"
+                    className="flex h-12 items-center justify-between text-base text-copy aria-[current=page]:text-strong"
                   >
                     {l.label}
                     <ArrowUpRight className="size-3.5" aria-hidden />
@@ -139,7 +139,7 @@ export function SiteNav() {
               <li className="flex items-center gap-3 py-4">
                 {authed ? (
                   <>
-                    <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-slate">{me?.email}</span>
+                    <span className="min-w-0 flex-1 truncate font-mono text-xs text-quiet">{me?.email}</span>
                     <button type="button" onClick={() => void logout()} className="btn btn-sm btn-outline">
                       Sign out
                     </button>
@@ -149,7 +149,7 @@ export function SiteNav() {
                     <Link href="/login" className="btn btn-sm btn-outline flex-1">
                       Sign in
                     </Link>
-                    <Link href="/register" className="btn btn-sm btn-frost flex-1">
+                    <Link href="/register" className="btn btn-sm btn-solid flex-1">
                       Create account
                     </Link>
                   </>

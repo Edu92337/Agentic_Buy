@@ -123,25 +123,24 @@ export function SecurityView() {
   return (
     <Shell>
       <PageHeader
-        eyebrow="Audit log · append-only · chained SHA-256"
         title="Security"
         sub="Every action by the agent, the vault and the policy engine is recorded in a hash chain that your own browser recomputes. No sensitive data appears here."
       >
-        <button type="button" onClick={verify} disabled={verifying || !events.length || !me} className="btn btn-lg btn-lime">
+        <button type="button" onClick={verify} disabled={verifying || !events.length || !me} className="btn btn-lg btn-primary">
           {verifying ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
           Verify chain
         </button>
       </PageHeader>
 
-      <dl className="mt-10 grid grid-cols-1 border-y border-hairline sm:grid-cols-3">
+      <dl className="mt-10 grid grid-cols-1 border-y border-line sm:grid-cols-3">
         {[
-          ["Events recorded", events.length, "text-frost"],
-          ["Attacks blocked", blocks, blocks ? "text-danger" : "text-frost"],
-          ["Warnings", warns, warns ? "text-warn" : "text-frost"],
+          ["Events recorded", events.length, "text-strong"],
+          ["Attacks blocked", blocks, blocks ? "text-danger" : "text-strong"],
+          ["Warnings", warns, warns ? "text-warn" : "text-strong"],
         ].map(([label, value, tone], i) => (
-          <div key={String(label)} className={`flex flex-col-reverse py-6 ${i ? "sm:border-l sm:border-hairline sm:pl-8" : ""} max-sm:border-b max-sm:border-hairline`}>
-            <dt className="eyebrow mt-1">{label}</dt>
-            <dd className={`text-[44px] font-light leading-none tracking-[-0.04em] ${tone}`}>{audit.loading && !audit.data ? "—" : value}</dd>
+          <div key={String(label)} className={`flex flex-col-reverse py-6 ${i ? "sm:border-l sm:border-line sm:pl-8" : ""} max-sm:border-b max-sm:border-line`}>
+            <dt className="meta mt-1">{label}</dt>
+            <dd className={`text-4xl font-heading font-medium leading-none tracking-[-0.04em] ${tone}`}>{audit.loading && !audit.data ? "—" : value}</dd>
           </div>
         ))}
       </dl>
@@ -149,10 +148,10 @@ export function SecurityView() {
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
         <section className="lg:col-span-8" aria-labelledby="timeline-title">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-            <h2 id="timeline-title" className="eyebrow">
+            <h2 id="timeline-title" className="meta">
               Timeline
             </h2>
-            <div aria-live="polite" className="font-mono text-[11px] uppercase tracking-[0.04em]">
+            <div aria-live="polite" className="text-xs">
               {report?.ok && (
                 <span className="flex items-center gap-1.5 text-ok">
                   <CheckCircle2 className="size-3.5" aria-hidden /> chain intact · {sorted.length} links
@@ -174,25 +173,25 @@ export function SecurityView() {
           ) : !events.length ? (
             <EmptyState title="No events yet." text="Sign-ins, searches, blocks and payments show up here as they happen." />
           ) : (
-            <ol className="divide-y divide-hairline border-y border-hairline">
+            <ol className="divide-y divide-line border-y border-line">
               {[...sorted].reverse().map((e) => {
                 const d = described.get(e.seq) ?? describeAudit(e.type, e.payload);
                 const actor = actorOf(d.actor);
                 const st = statuses[e.seq];
                 return (
                   <li key={e.seq} className={`flex gap-4 py-4 ${st && st !== "ok" ? "bg-danger/[0.06]" : ""}`}>
-                    <span className="w-10 shrink-0 pt-0.5 font-mono text-[11px] text-slate">#{e.seq}</span>
+                    <span className="w-10 shrink-0 pt-0.5 font-mono text-xs text-quiet">#{e.seq}</span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.04em]">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                         <span style={{ color: actor.color }}>{actor.label}</span>
-                        <span className="text-slate">{d.label}</span>
-                        <span className="normal-case tracking-normal text-slate">{fmtTs(e.ts)}</span>
+                        <span className="text-quiet">{d.label}</span>
+                        <span className="normal-case text-quiet">{fmtTs(e.ts)}</span>
                         {d.severity !== "info" && (
                           <span className={d.severity === "block" ? "text-danger" : "text-warn"}>{d.severity === "block" ? "block" : "warning"}</span>
                         )}
                       </div>
-                      <p className={`mt-1.5 break-words text-[14px] ${d.severity === "block" ? "text-danger" : "text-ash"}`}>{d.summary}</p>
-                      <p className="mt-1.5 truncate font-mono text-[10.5px] text-slate" title={`prev ${e.prev_hash}\nhash ${e.hash}`}>
+                      <p className={`mt-1.5 break-words text-sm ${d.severity === "block" ? "text-danger" : "text-copy"}`}>{d.summary}</p>
+                      <p className="mt-1.5 truncate font-mono text-xs text-quiet" title={`prev ${e.prev_hash}\nhash ${e.hash}`}>
                         {e.prev_hash === GENESIS ? "genesis" : `${e.prev_hash.slice(0, 10)}…`} →{" "}
                         <span className={st === "ok" ? "text-ok" : st ? "text-danger" : ""}>{e.hash.slice(0, 24)}…</span>
                       </p>
@@ -207,32 +206,32 @@ export function SecurityView() {
 
         <aside className="space-y-2 lg:col-span-4">
           <section className="panel p-5" aria-labelledby="scheme-title">
-            <h2 id="scheme-title" className="eyebrow">
+            <h2 id="scheme-title" className="meta">
               How verification works
             </h2>
-            <p className="mt-3 font-mono text-[11.5px] leading-relaxed text-ash">
+            <p className="mt-3 font-mono text-xs leading-relaxed text-copy">
               hash<sub>n</sub> = SHA-256(prev_hash<sub>n</sub> ‖ canonical JSON of {"{"}user_id, ts, type, payload{"}"})
             </p>
-            <p className="mt-3 text-[13px] leading-relaxed text-smoke">
+            <p className="mt-3 text-sm leading-relaxed text-soft">
               Your browser recomputes each hash with SubtleCrypto and checks that every event points to the previous one.
               Changing or removing any event breaks every link after it.
             </p>
           </section>
           <section className="panel p-5" aria-labelledby="rt-title">
-            <h2 id="rt-title" className="eyebrow">
+            <h2 id="rt-title" className="meta">
               Red team test cases
             </h2>
-            <ul className="mt-3 divide-y divide-hairline">
+            <ul className="mt-3 divide-y divide-line">
               {RED_TEAM.map(([t, r]) => (
-                <li key={t} className="flex items-start justify-between gap-3 py-2.5 text-[13px]">
-                  <span className="text-ash">{t}</span>
-                  <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.04em] text-slate">{r}</span>
+                <li key={t} className="flex items-start justify-between gap-3 py-2.5 text-sm">
+                  <span className="text-copy">{t}</span>
+                  <span className="shrink-0 text-xs text-quiet">{r}</span>
                 </li>
               ))}
             </ul>
           </section>
-          <section className="panel p-5 text-[13px] leading-relaxed text-smoke" aria-labelledby="iso-title">
-            <h2 id="iso-title" className="eyebrow mb-2">
+          <section className="panel p-5 text-sm leading-relaxed text-soft" aria-labelledby="iso-title">
+            <h2 id="iso-title" className="meta mb-2">
               Isolation
             </h2>
             Your context is built from scratch every session, with Row-Level Security in the database. No memory is shared

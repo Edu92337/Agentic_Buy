@@ -24,10 +24,10 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={`step-${n}`} className="grid gap-6 border-b border-hairline py-10 lg:grid-cols-12">
+    <section aria-labelledby={`step-${n}`} className="grid gap-6 border-b border-line py-10 lg:grid-cols-12">
       <div className="lg:col-span-4">
-        <p className="font-mono text-[12px] text-slate">{n}</p>
-        <h2 id={`step-${n}`} className="mt-3 flex items-center gap-3 text-[26px] tracking-[-0.02em]">
+        <p className="font-mono text-xs text-quiet">{n}</p>
+        <h2 id={`step-${n}`} className="mt-3 flex items-center gap-3 text-2xl tracking-[-0.02em]">
           {title}
           {done && (
             <span className="tag border-ok/50 text-ok">
@@ -64,19 +64,19 @@ function PasskeyStep() {
   return (
     <Step n="01" title="Passkey" done={has}>
       {has ? (
-        <p className="text-[15px] text-smoke">Your account already has a passkey. It signs every purchase.</p>
+        <p className="text-base text-soft">Your account already has a passkey. It signs every purchase.</p>
       ) : (
         <div className="space-y-4">
-          <p className="max-w-xl text-[15px] text-smoke">
+          <p className="max-w-xl text-base text-soft">
             You signed in with a password. Approving purchases requires a passkey: payment only happens with a
             WebAuthn signature over the order hash.
           </p>
-          <button type="button" onClick={add} className="btn btn-lg btn-frost" disabled={busy}>
+          <button type="button" onClick={add} className="btn btn-lg btn-solid" disabled={busy}>
             {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Fingerprint className="size-4" aria-hidden />}
             Add a passkey
           </button>
           {error && (
-            <p role="alert" className="border-l-2 border-danger pl-3 text-[14px] text-danger">
+            <p role="alert" className="border-l-2 border-danger pl-3 text-sm text-danger">
               {error}
             </p>
           )}
@@ -100,7 +100,6 @@ export function OnboardingView() {
   return (
     <Shell>
       <PageHeader
-        eyebrow="Setup · 3 steps"
         title="Set up your vault."
         sub="Your address and payment source are encrypted in an isolated service. Once saved, not even this screen shows them again: only masks and references."
       />
@@ -120,7 +119,7 @@ export function OnboardingView() {
           <Step n="02" title="Delivery address" done={hasAddress}>
             {justSavedAddr && (
               <div className="mb-8 space-y-3" aria-live="polite">
-                <p className="eyebrow text-ok">Saved in the vault</p>
+                <p className="meta text-ok">Saved in the vault</p>
                 <MaskedAddressCard a={justSavedAddr} />
               </div>
             )}
@@ -139,14 +138,14 @@ export function OnboardingView() {
                 }}
               />
             )}
-            {hasAddress && <p className="text-[14px] text-smoke">You can add more addresses in the Vault.</p>}
+            {hasAddress && <p className="text-sm text-soft">You can add more addresses in the Vault.</p>}
           </Step>
 
           <Step n="03" title="Payment source" done={!!funding}>
             {funding ? (
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center" aria-live="polite">
                 <FundingCard f={funding} />
-                <p className="max-w-sm text-[14px] text-smoke">
+                <p className="max-w-sm text-sm text-soft">
                   Each purchase creates a single-use virtual card from this source, locked to the store and the approved amount.
                 </p>
               </div>
@@ -157,11 +156,11 @@ export function OnboardingView() {
 
           <div className="flex flex-col gap-4 pt-10 sm:flex-row sm:items-center">
             {ready ? (
-              <Link href="/app" className="btn btn-lg btn-lime">
+              <Link href="/app" className="btn btn-lg btn-primary">
                 Make your first purchase <ArrowRight className="size-4" aria-hidden />
               </Link>
             ) : (
-              <p className="text-[14px] text-smoke">Finish the steps above to start buying.</p>
+              <p className="text-sm text-soft">Finish the steps above to start buying.</p>
             )}
           </div>
         </>

@@ -21,7 +21,7 @@ function Rich({ text }: { text: string }) {
     <>
       {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
         part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-          <strong key={i} className="font-normal text-frost">
+          <strong key={i} className="font-semibold text-strong">
             {part.slice(2, -2)}
           </strong>
         ) : (
@@ -34,7 +34,7 @@ function Rich({ text }: { text: string }) {
                 rel="noopener noreferrer nofollow"
                 referrerPolicy="no-referrer"
                 data-testid="real-site-link"
-                className="inline-flex items-baseline gap-1 break-all text-frost underline decoration-hairline-strong underline-offset-4 hover:decoration-frost"
+                className="inline-flex items-baseline gap-1 break-all text-strong underline decoration-line-strong underline-offset-4 hover:decoration-strong"
               >
                 {seg.url.hostname}
                 {seg.url.pathname.length > 1 ? seg.url.pathname.slice(0, 48) + (seg.url.pathname.length > 48 ? "…" : "") : ""}
@@ -69,7 +69,7 @@ function Item({
     case "user":
       return (
         <motion.div {...enter} className="flex justify-end">
-          <p className="max-w-[80%] whitespace-pre-wrap break-words rounded-[6px] bg-graphite px-4 py-2.5 text-[15px] text-frost">{item.text}</p>
+          <p className="max-w-[80%] whitespace-pre-wrap break-words rounded-[20px] rounded-br-md bg-raised px-4 py-2.5 text-base text-strong">{item.text}</p>
         </motion.div>
       );
     case "thought":
@@ -77,7 +77,7 @@ function Item({
     case "agent":
       return (
         <motion.div {...enter}>
-          <p className="max-w-[92%] whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ash">
+          <p className="max-w-[92%] whitespace-pre-wrap break-words text-base leading-relaxed text-copy">
             <Rich text={item.text} />
           </p>
         </motion.div>
@@ -85,7 +85,7 @@ function Item({
     case "error":
       return (
         <motion.div {...enter} role="alert">
-          <p className="break-words text-[14px] text-danger">{item.text}</p>
+          <p className="break-words text-sm text-danger">{item.text}</p>
         </motion.div>
       );
     case "products":
@@ -107,22 +107,22 @@ function Item({
     case "guardrail":
       return (
         <motion.div {...enter}>
-          <details data-testid="guardrail-card" data-rule={item.event.rule} className="group text-[13px]">
+          <details data-testid="guardrail-card" data-rule={item.event.rule} className="group text-sm">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-danger/90 marker:hidden">
               <ShieldAlert className="size-3.5 shrink-0" aria-hidden />
               <span>
-                Skipped <span className="font-mono text-[12px]">{item.event.source_domain}</span>: the page tried to give the agent
+                Skipped <span className="font-mono text-xs">{item.event.source_domain}</span>: the page tried to give the agent
                 instructions.
               </span>
-              <span className="text-[12px] text-slate underline-offset-4 group-open:hidden hover:underline">details</span>
+              <span className="text-xs text-quiet underline-offset-4 group-open:hidden hover:underline">details</span>
             </summary>
             {/* excerpt already neutralized by the backend; rendered as text, never as HTML */}
             <div className="mt-2 border-l border-danger/40 pl-3">
-              <p className="font-mono text-[11px] text-slate">
+              <p className="font-mono text-xs text-quiet">
                 {item.event.rule} · {item.event.severity}
               </p>
-              <p className="mt-1 break-all font-mono text-[11px] text-smoke">{item.event.excerpt.slice(0, 200)}</p>
-              <p className="mt-1 text-[12px] text-ash">{item.event.action}</p>
+              <p className="mt-1 break-all font-mono text-xs text-soft">{item.event.excerpt.slice(0, 200)}</p>
+              <p className="mt-1 text-xs text-copy">{item.event.action}</p>
             </div>
           </details>
         </motion.div>
@@ -133,15 +133,15 @@ function Item({
           <div
             data-testid="order-confirmation"
             data-order-id={item.order.order_id}
-            className="rounded-[6px] border border-ok/40 bg-carbon px-4 py-3"
+            className="rounded-lg border border-ok/40 bg-sunken px-4 py-3"
           >
-            <p className="flex items-center gap-2 text-[15px] text-ok">
+            <p className="flex items-center gap-2 text-base text-ok">
               <CheckCircle2 className="size-4" aria-hidden /> Order {item.order.order_id} confirmed
             </p>
-            <p className="mt-1 text-[13px] text-ash">
+            <p className="mt-1 text-sm text-copy">
               {item.order.merchant} · {brl(item.order.total_cents)} · arrives {item.order.eta}
             </p>
-            <p className="mt-2 font-mono text-[10.5px] text-slate" title="Entry in your tamper-evident audit log">
+            <p className="mt-2 font-mono text-xs text-quiet" title="Entry in your tamper-evident audit log">
               receipt {shortHash(item.order.audit_hash, 12)}
             </p>
           </div>
@@ -185,15 +185,15 @@ export function Chat({
 
   return (
     <section className="panel flex min-h-0 flex-1 flex-col overflow-hidden" aria-label="Conversation with your shopping agent">
-      <header className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-3">
-        <h1 className="text-[15px] text-frost">Shop</h1>
+      <header className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+        <h1 className="text-lg text-strong">Shop</h1>
         {activityToggle}
       </header>
 
       {me && me.has_passkey === false && (
-        <p className="flex flex-wrap items-center gap-x-2 border-b border-hairline bg-carbon px-5 py-2 text-[12.5px] text-smoke">
+        <p className="flex flex-wrap items-center gap-x-2 border-b border-line bg-sunken px-5 py-2 text-sm text-soft">
           You can browse now; approving a purchase needs a passkey.
-          <Link href="/onboarding" className="text-ash underline underline-offset-4 hover:text-frost">
+          <Link href="/onboarding" className="text-copy underline underline-offset-4 hover:text-strong">
             Add one
           </Link>
         </p>
@@ -204,8 +204,8 @@ export function Chat({
           {state.items.length === 0 ? (
             <div className="flex flex-1 flex-col justify-center gap-8 py-6">
               <div>
-                <h2 className="title max-w-lg text-[clamp(2rem,3.6vw,3rem)]">What are we buying today?</h2>
-                <p className="mt-3 max-w-md text-[15px] text-smoke">I search several stores, compare them and only pay after you approve.</p>
+                <h2 className="title max-w-lg text-[clamp(1.875rem,3.2vw,2.75rem)]">What are we buying today?</h2>
+                <p className="mt-3 max-w-md text-base text-soft">I search several stores, compare them and only pay after you approve.</p>
               </div>
               <ul className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((s) => (
@@ -213,7 +213,7 @@ export function Chat({
                     <button
                       type="button"
                       onClick={() => onSend(s)}
-                      className="rounded-full border border-hairline px-3.5 py-1.5 text-[13px] text-ash transition-colors hover:border-hairline-strong hover:text-frost"
+                      className="rounded-full border border-line-strong px-4 py-2 text-sm text-copy transition-colors hover:border-line-strong hover:text-strong"
                     >
                       {s}
                     </button>
@@ -225,7 +225,7 @@ export function Chat({
             state.items.map((it) => <Item key={it.id} item={it} busy={state.busy} onSelect={onSelect} onCompare={onCompare} />)
           )}
           {state.busy && (
-            <p className="flex items-center gap-2 text-[13px] text-slate" data-testid="agent-status">
+            <p className="flex items-center gap-2 text-sm text-quiet" data-testid="agent-status">
               <Loader2 className="size-3.5 animate-spin" aria-hidden />
               <span className="truncate">{running?.label ?? "Working…"}</span>
             </p>
@@ -234,7 +234,7 @@ export function Chat({
       </div>
 
       <form
-        className="border-t border-hairline bg-carbon px-3 py-3"
+        className="border-t border-line bg-sunken px-3 py-3"
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -259,7 +259,7 @@ export function Chat({
             maxLength={2000}
             rows={1}
             autoComplete="off"
-            className="field h-auto min-h-[48px] flex-1 resize-none py-3 leading-snug"
+            className="field h-auto min-h-[48px] flex-1 resize-none rounded-[24px] px-5 py-3 leading-snug"
             aria-describedby={`${id}-hint`}
           />
           {state.busy ? (
@@ -267,12 +267,12 @@ export function Chat({
               <Square className="size-3.5" aria-hidden /> Stop
             </button>
           ) : (
-            <button type="submit" data-testid="chat-send" disabled={!text.trim()} className="btn btn-lg btn-lime" aria-label="Send">
+            <button type="submit" data-testid="chat-send" disabled={!text.trim()} className="btn btn-lg btn-primary w-12 px-0" aria-label="Send">
               <ArrowUp className="size-4" aria-hidden />
             </button>
           )}
         </div>
-        <p id={`${id}-hint`} className="mx-auto mt-1.5 max-w-[880px] px-1 text-[11px] text-slate">
+        <p id={`${id}-hint`} className="mx-auto mt-1.5 max-w-[880px] px-1 text-xs text-quiet">
           Your card details never enter this chat.
         </p>
       </form>

@@ -16,10 +16,10 @@ function Section({ title, meta, children, className = "" }: { title: string; met
   return (
     <section aria-labelledby={id} className={`panel p-6 md:p-8 ${className}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="text-[20px] tracking-[-0.02em]">
+        <h2 id={id} className="text-xl tracking-[-0.02em]">
           {title}
         </h2>
-        {meta && <span className="eyebrow">{meta}</span>}
+        {meta && <span className="meta">{meta}</span>}
       </div>
       <div className="mt-6">{children}</div>
     </section>
@@ -50,7 +50,7 @@ function Range({
         <label htmlFor={id} className="label mb-0">
           {label}
         </label>
-        <output htmlFor={id} className="font-mono text-[14px] text-frost">
+        <output htmlFor={id} className="font-mono text-sm text-strong">
           {format(value)}
         </output>
       </div>
@@ -62,7 +62,7 @@ function Range({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-3 w-full accent-[var(--frost)]"
+        className="mt-3 w-full accent-[var(--strong)]"
       />
     </div>
   );
@@ -129,12 +129,12 @@ function PolicyForm({ initial, onSaved }: { initial: Policies; onSaved: (p: Poli
           onChange={set("max_price_drift_bps")}
         />
       </div>
-      <div className="mt-6 flex items-center justify-between gap-4 border-y border-hairline py-3 text-[14px] text-ash">
+      <div className="mt-6 flex items-center justify-between gap-4 border-y border-line py-3 text-sm text-copy">
         <span>Passkey on every purchase</span>
-        <span className="tag">always required</span>
+        <span className="tag">Always required</span>
       </div>
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <button type="button" onClick={save} disabled={!dirty || !!busy} className="btn btn-lg btn-lime">
+        <button type="button" onClick={save} disabled={!dirty || !!busy} className="btn btn-lg btn-primary">
           {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Fingerprint className="size-4" aria-hidden />}
           {busy === "stepup" ? "Confirm with your passkey…" : busy ? "Saving…" : "Save with passkey"}
         </button>
@@ -143,11 +143,11 @@ function PolicyForm({ initial, onSaved }: { initial: Policies; onSaved: (p: Poli
             Discard
           </button>
         )}
-        <p className="text-[13px] text-smoke">Changes require re-authentication (step-up) and go into the audit log.</p>
+        <p className="text-sm text-soft">Changes require re-authentication (step-up) and go into the audit log.</p>
       </div>
       <div aria-live="polite">
         {msg && (
-          <p role={msg.ok ? "status" : "alert"} className={`mt-4 border-l-2 pl-3 text-[14px] ${msg.ok ? "border-ok text-ok" : "border-danger text-danger"}`}>
+          <p role={msg.ok ? "status" : "alert"} className={`mt-4 border-l-2 pl-3 text-sm ${msg.ok ? "border-ok text-ok" : "border-danger text-danger"}`}>
             {msg.text}
           </p>
         )}
@@ -173,7 +173,6 @@ export function VaultView() {
   return (
     <Shell>
       <PageHeader
-        eyebrow="Vault zone · no internet · signed calls"
         title="Vault"
         sub="Only masks and references live here. The real data is encrypted in an isolated service; the agent only knows vault:// identifiers."
       />
@@ -189,7 +188,7 @@ export function VaultView() {
               {d.funding ? (
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
                   <FundingCard f={d.funding} />
-                  <ul className="space-y-3 text-[14px] text-smoke">
+                  <ul className="space-y-3 text-sm text-soft">
                     <li>The full number is never stored here; it stays tokenized at the issuer.</li>
                     <li>Each purchase creates a single-use virtual card, locked to the store and the amount.</li>
                   </ul>
@@ -198,11 +197,11 @@ export function VaultView() {
                 <FundingForm onSaved={(f) => summary.setData((s) => (s ? { ...s, funding: f } : s))} />
               )}
 
-              <div className="mt-10 flex items-baseline justify-between gap-4 border-t border-hairline pt-6">
-                <h3 className="eyebrow">Virtual cards issued</h3>
-                <span className="font-mono text-[28px] font-light tracking-[-0.02em] text-frost">{d.virtual_cards_issued}</span>
+              <div className="mt-10 flex items-baseline justify-between gap-4 border-t border-line pt-6">
+                <h3 className="meta">Virtual cards issued</h3>
+                <span className="font-mono text-2xl font-heading font-medium tracking-[-0.02em] text-strong">{d.virtual_cards_issued}</span>
               </div>
-              <p className="mt-2 text-[13px] text-smoke">
+              <p className="mt-2 text-sm text-soft">
                 Single use, locked to the store and the approved amount, revoked right after payment. The number is never shown or kept.
               </p>
             </Section>
@@ -217,9 +216,9 @@ export function VaultView() {
                 ))}
               </div>
               {adding ? (
-                <div className="mt-6 border-t border-hairline pt-6">
+                <div className="mt-6 border-t border-line pt-6">
                   <div className="mb-4 flex items-center justify-between">
-                    <p className="eyebrow">New address</p>
+                    <p className="meta">New address</p>
                     <button type="button" className="btn btn-sm btn-ghost" onClick={() => setAdding(false)}>
                       <X className="size-3.5" aria-hidden /> Cancel
                     </button>
@@ -237,7 +236,7 @@ export function VaultView() {
                   <Plus className="size-4" aria-hidden /> Add address
                 </button>
               )}
-              <p className="mt-6 text-[13px] text-smoke">
+              <p className="mt-6 text-sm text-soft">
                 The policy engine only accepts deliveries to addresses on this list, matched by blind index.
               </p>
             </Section>
@@ -254,11 +253,11 @@ export function VaultView() {
             </Section>
 
             <Section title="How your data is protected">
-              <dl className="divide-y divide-hairline border-y border-hairline text-[13px]">
+              <dl className="divide-y divide-line border-y border-line text-sm">
                 {PROTECTION.map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-3 py-2.5">
-                    <dt className="text-smoke">{k}</dt>
-                    <dd className="text-right font-mono text-[12px] text-ash">{v}</dd>
+                    <dt className="text-soft">{k}</dt>
+                    <dd className="text-right font-mono text-xs text-copy">{v}</dd>
                   </div>
                 ))}
               </dl>

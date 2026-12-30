@@ -30,11 +30,10 @@ export function OrdersView() {
   return (
     <Shell>
       <PageHeader
-        eyebrow="History"
         title="Orders"
         sub="Each order was paid with its own virtual card, already revoked. The audit hash ties the order to the request you signed."
       >
-        <Link href="/app" className="btn btn-lg btn-lime">
+        <Link href="/app" className="btn btn-lg btn-primary">
           New purchase <ArrowRight className="size-4" aria-hidden />
         </Link>
       </PageHeader>
@@ -47,7 +46,7 @@ export function OrdersView() {
         ) : !orders.data?.length ? (
           <EmptyState title="No orders yet." text="Ask the agent for something in Shop. Your confirmed orders show up here with their audit hash." />
         ) : (
-          <ul className="divide-y divide-hairline border-y border-hairline">
+          <ul className="divide-y divide-line border-y border-line">
             {orders.data.map((o, i) => {
               const step = stepOf(o.status);
               return (
@@ -58,25 +57,25 @@ export function OrdersView() {
                   transition={{ delay: Math.min(i, 8) * 0.04 }}
                   className="grid gap-4 py-5 sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:items-center"
                 >
-                  <ProductVisual seed={o.order_id} className="h-16 w-full rounded-[6px] border border-hairline sm:w-28" />
+                  <ProductVisual seed={o.order_id} className="h-16 w-full rounded-lg border border-line sm:w-28" />
                   <div className="min-w-0">
-                    <p className="truncate font-mono text-[11px] uppercase tracking-[0.04em] text-slate">
+                    <p className="truncate text-xs text-quiet">
                       {o.order_id} · {o.merchant}
                       {o.domain ? ` · ${o.domain}` : ""} · {fmtDate(o.created_at)}
                     </p>
-                    <p className="mt-1.5 truncate text-[17px] text-frost">{o.item_title ?? "Order"}</p>
+                    <p className="mt-1.5 truncate text-lg text-strong">{o.item_title ?? "Order"}</p>
                     <div className="mt-3 flex items-center gap-1" aria-label={`Status: ${o.status}`}>
                       {STEPS.map((label, idx) => (
-                        <span key={label} className={`h-[3px] w-12 ${idx < step ? "bg-frost" : "bg-white/10"}`} aria-hidden />
+                        <span key={label} className={`h-[3px] w-12 ${idx < step ? "bg-strong" : "bg-strong/10"}`} aria-hidden />
                       ))}
-                      <span className="ml-3 font-mono text-[11px] uppercase tracking-[0.04em] text-ash">{o.status}</span>
-                      {o.eta && <span className="ml-3 hidden text-[12px] text-slate sm:inline">arrives {o.eta}</span>}
+                      <span className="ml-3 text-xs text-copy">{o.status}</span>
+                      {o.eta && <span className="ml-3 hidden text-xs text-quiet sm:inline">arrives {o.eta}</span>}
                     </div>
                   </div>
                   <div className="sm:text-right">
-                    <p className="text-[22px] font-light tracking-[-0.02em] text-frost">{brl(o.total_cents)}</p>
+                    <p className="text-xl font-heading font-medium tracking-[-0.02em] text-strong">{brl(o.total_cents)}</p>
                     {o.audit_hash && (
-                      <p className="mt-1 font-mono text-[10.5px] text-slate" title={o.audit_hash}>
+                      <p className="mt-1 font-mono text-xs text-quiet" title={o.audit_hash}>
                         audit {shortHash(o.audit_hash)}
                       </p>
                     )}

@@ -92,10 +92,10 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   if (status === "offline") {
     return (
       <main className="wrap flex flex-1 flex-col justify-center py-20" role="alert">
-        <p className="eyebrow">API unavailable</p>
+        <p className="meta">API unavailable</p>
         <h1 className="title mt-3 max-w-xl text-4xl">Couldn’t reach the backend.</h1>
-        <p className="mt-4 max-w-xl text-smoke">
-          Check that the API is running on 127.0.0.1:8000, or run the offline demo with <code className="font-mono text-ash">NEXT_PUBLIC_MOCK=1</code>.
+        <p className="mt-4 max-w-xl text-soft">
+          Check that the API is running on 127.0.0.1:8000, or run the offline demo with <code className="font-mono text-copy">NEXT_PUBLIC_MOCK=1</code>.
         </p>
         <div className="mt-8">
           <button type="button" className="btn btn-outline" onClick={() => void refresh()}>
@@ -108,11 +108,11 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
   return (
     <main className="wrap flex flex-1 flex-col py-20" aria-busy="true">
-      <p className="eyebrow" role="status">
+      <p className="meta" role="status">
         Checking your session…
       </p>
-      <div className="mt-6 h-10 w-72 animate-pulse bg-graphite" />
-      <div className="mt-4 h-4 w-96 max-w-full animate-pulse bg-graphite" />
+      <div className="mt-6 h-10 w-72 animate-pulse bg-surface" />
+      <div className="mt-4 h-4 w-96 max-w-full animate-pulse bg-surface" />
     </main>
   );
 }

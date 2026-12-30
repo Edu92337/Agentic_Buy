@@ -37,12 +37,12 @@ export function AgentConsole() {
                 onClick={() => setShowActivity((v) => !v)}
                 aria-expanded={showActivity}
                 aria-controls="agent-activity"
-                className="inline-flex items-center gap-2 text-[12px] text-smoke transition-colors hover:text-frost"
+                className="inline-flex items-center gap-2 text-xs text-soft transition-colors hover:text-strong"
               >
-                <Activity className={`size-3.5 ${state.busy ? "animate-pulse text-frost" : ""}`} aria-hidden />
+                <Activity className={`size-3.5 ${state.busy ? "animate-pulse text-strong" : ""}`} aria-hidden />
                 {showActivity ? "Hide activity" : "Activity"}
                 {state.stats.blocks > 0 && (
-                  <span className="rounded-full bg-danger/15 px-1.5 font-mono text-[10px] text-danger" title="Stores blocked for safety">
+                  <span className="rounded-full bg-danger/15 px-1.5 font-mono text-xs text-danger" title="Stores blocked for safety">
                     {state.stats.blocks}
                   </span>
                 )}
@@ -53,8 +53,8 @@ export function AgentConsole() {
         {showActivity && (
           <aside id="agent-activity" className="flex min-h-0 min-w-0 flex-col gap-2" aria-label="What the agent is doing">
             <div className="flex items-center justify-between px-1 lg:hidden">
-              <span className="eyebrow">Activity</span>
-              <button type="button" onClick={() => setShowActivity(false)} aria-label="Close activity" className="text-slate hover:text-frost">
+              <span className="meta">Activity</span>
+              <button type="button" onClick={() => setShowActivity(false)} aria-label="Close activity" className="text-quiet hover:text-strong">
                 <X className="size-4" />
               </button>
             </div>
