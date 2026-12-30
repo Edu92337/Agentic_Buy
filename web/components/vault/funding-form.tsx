@@ -44,35 +44,35 @@ export function FundingForm({ onSaved }: { onSaved: (f: FundingSource) => void }
           {TEST_TOKENS.map((t) => (
             <label
               key={t.token}
-              className="flex cursor-pointer flex-col gap-3 border border-hairline-strong p-4 transition-colors has-[:checked]:border-frost has-[:checked]:bg-graphite has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-frost"
+              className="flex cursor-pointer flex-col gap-3 rounded-lg border border-line-strong p-4 transition-colors has-[:checked]:border-action has-[:checked]:bg-surface has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-strong"
             >
               <span className="flex items-center justify-between">
-                <span className="text-[15px]">{t.network}</span>
+                <span className="text-base">{t.network}</span>
                 <input
                   type="radio"
                   name={`${id}-token`}
                   value={t.token}
                   checked={token === t.token}
                   onChange={() => setToken(t.token)}
-                  className="size-4 accent-[var(--frost)]"
+                 
                 />
               </span>
-              <span className="font-mono text-[13px] text-ash">•••• {t.last4}</span>
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.04em] text-slate">{t.note}</span>
+              <span className="font-mono text-sm text-copy">•••• {t.last4}</span>
+              <span className="text-xs text-quiet">{t.note}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <button type="submit" className="btn btn-lg btn-frost" disabled={busy}>
+        <button type="submit" className="btn btn-lg btn-solid" disabled={busy}>
           {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {busy ? "Tokenizing…" : "Use this card"}
         </button>
-        <p className="text-[13px] text-smoke">Tokenized at the issuer. We keep only the reference and the last 4 digits.</p>
+        <p className="text-sm text-soft">Tokenized at the issuer. We keep only the reference and the last 4 digits.</p>
       </div>
       <div aria-live="assertive">
         {error && (
-          <p role="alert" className="border-l-2 border-danger pl-3 text-[14px] text-danger">
+          <p role="alert" className="border-l-2 border-danger pl-3 text-sm text-danger">
             {error}
           </p>
         )}
@@ -83,14 +83,14 @@ export function FundingForm({ onSaved }: { onSaved: (f: FundingSource) => void }
 
 export function FundingCard({ f }: { f: FundingSource }) {
   return (
-    <div className="relative flex aspect-[1.586] w-full max-w-[300px] flex-col justify-between rounded-[6px] bg-plasma p-5 text-frost">
-      <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.04em] text-white/75">
+    <div className="relative flex aspect-[1.586] w-full max-w-[300px] flex-col justify-between rounded-2xl bg-vault p-5 text-ground">
+      <div className="flex items-center justify-between text-xs text-ground/85">
         <span>{f.label ?? "tokenized"}</span>
         <span className="capitalize">{f.network}</span>
       </div>
       <div>
-        <p className="whitespace-nowrap font-mono text-[16px] tracking-[0.1em]">•••• •••• •••• {f.last4}</p>
-        <p className="mt-2 break-all font-mono text-[10.5px] text-white/70">{f.ref}</p>
+        <p className="whitespace-nowrap font-mono text-base tracking-[0.1em]">•••• •••• •••• {f.last4}</p>
+        <p className="mt-2 break-all font-mono text-xs text-ground/85">{f.ref}</p>
       </div>
     </div>
   );

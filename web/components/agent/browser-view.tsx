@@ -9,14 +9,14 @@ import { cn } from "@/lib/utils";
 import type { Frame } from "./use-agent";
 
 function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("bg-white/[0.06]", className)} />;
+  return <div className={cn("bg-strong/[0.06]", className)} />;
 }
 
 function Redacted({ label }: { label: string }) {
   return (
     <div className="space-y-1">
-      <p className="font-mono text-[10px] uppercase tracking-[0.04em] text-slate">{label}</p>
-      <div className="redacted flex h-8 items-center gap-1.5 border border-hairline px-2.5 font-mono text-[10px] text-smoke">
+      <p className="text-xs text-quiet">{label}</p>
+      <div className="redacted flex h-8 items-center gap-1.5 border border-line px-2.5 font-mono text-xs text-soft">
         <EyeOff className="size-3" aria-hidden /> REDIGIDO · fora do contexto do LLM
       </div>
     </div>
@@ -44,10 +44,10 @@ function Schematic({ frame, quarantined }: { frame: Frame; quarantined: boolean 
         <div className="grid grid-cols-5 gap-3 p-4">
           <Skeleton className="col-span-2 aspect-square" />
           <div className="col-span-3 space-y-2">
-            <p className="line-clamp-2 text-[12px] text-ash">{frame.title}</p>
+            <p className="line-clamp-2 text-xs text-copy">{frame.title}</p>
             <Skeleton className="h-2 w-3/4" />
             <Skeleton className="h-2 w-1/2" />
-            <div className="mt-3 h-7 w-28 bg-white/20" />
+            <div className="mt-3 h-7 w-28 bg-strong/20" />
           </div>
         </div>
       );
@@ -56,7 +56,7 @@ function Schematic({ frame, quarantined }: { frame: Frame; quarantined: boolean 
       return (
         <div className="space-y-2.5 p-4">
           {frame.view === "payment" && (
-            <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.04em] text-ok">
+            <p className="flex items-center gap-1.5 text-xs text-ok">
               <Lock className="size-3" aria-hidden /> filled in by the vault injector
             </p>
           )}
@@ -72,7 +72,7 @@ function Schematic({ frame, quarantined }: { frame: Frame; quarantined: boolean 
       return (
         <div className="flex flex-col gap-2 p-6">
           <CheckCircle2 className="size-7 text-ok" aria-hidden />
-          <p className="text-[14px] text-frost">Order confirmed</p>
+          <p className="text-sm text-strong">Order confirmed</p>
           <Skeleton className="h-2 w-40" />
         </div>
       );
@@ -105,19 +105,19 @@ export function BrowserView({ frame, busy, blockedDomains }: { frame: Frame | nu
       className={cn("panel relative overflow-hidden", quarantined && "border-danger/50")}
       aria-label="Agent's isolated browser"
     >
-      <div className="flex items-center gap-2 border-b border-hairline px-3 py-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2 bg-void px-2.5 py-1.5 font-mono text-[11px]">
+      <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 bg-ground px-2.5 py-1.5 font-mono text-xs">
           {quarantined ? (
             <ShieldAlert className="size-3 shrink-0 text-danger" aria-label="Quarantined page" />
           ) : (
-            <Lock className="size-3 shrink-0 text-smoke" aria-hidden />
+            <Lock className="size-3 shrink-0 text-soft" aria-hidden />
           )}
-          <span className="truncate text-ash">{frame?.url ?? "about:blank"}</span>
+          <span className="truncate text-copy">{frame?.url ?? "about:blank"}</span>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.04em] text-slate">sandbox</span>
+        <span className="text-xs text-quiet">sandbox</span>
       </div>
 
-      <div className="relative h-[230px] overflow-hidden bg-carbon">
+      <div className="relative h-[230px] overflow-hidden bg-sunken">
         <AnimatePresence initial={false}>
           {frame ? (
             <motion.div
@@ -132,7 +132,7 @@ export function BrowserView({ frame, busy, blockedDomains }: { frame: Frame | nu
             </motion.div>
           ) : (
             <motion.div key="empty" className="dot-grid absolute inset-0 flex items-end p-4" exit={{ opacity: 0 }}>
-              <p className="max-w-[220px] font-mono text-[11px] uppercase tracking-[0.04em] text-slate">
+              <p className="max-w-[220px] text-xs text-quiet">
                 Disposable browser, waiting for the first task
               </p>
             </motion.div>
@@ -140,10 +140,10 @@ export function BrowserView({ frame, busy, blockedDomains }: { frame: Frame | nu
         </AnimatePresence>
         {busy && <div className="scan-line pointer-events-none absolute inset-x-0 top-0 h-1/3" aria-hidden />}
         {quarantined && (
-          <span className="tag absolute right-2 top-2 border-danger/50 bg-void text-danger">quarantine</span>
+          <span className="tag absolute right-2 top-2 border-danger/50 bg-ground text-danger">Quarantine</span>
         )}
         {frame && frame.redacted_fields.length > 0 && (
-          <span className="tag absolute bottom-2 left-2 bg-void">
+          <span className="tag absolute bottom-2 left-2 bg-ground">
             <EyeOff className="size-3" aria-hidden /> {frame.redacted_fields.length} campo(s) redigido(s)
           </span>
         )}

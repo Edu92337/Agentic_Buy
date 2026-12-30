@@ -12,15 +12,15 @@ const brl = (cents: number) => (cents / 100).toLocaleString("en-US", { style: "c
  */
 export function OffersList({ offers }: { offers: Offer[] }) {
   if (!offers.length) {
-    return <p className="text-[14px] text-slate">No other store has this exact product right now.</p>;
+    return <p className="text-sm text-quiet">No other store has this exact product right now.</p>;
   }
   const min = Math.min(...offers.map((o) => o.price_cents));
   return (
-    <div data-testid="offers-list" className="overflow-hidden rounded-[6px] border border-hairline bg-graphite">
-      <table className="w-full border-collapse text-left text-[13px]">
+    <div data-testid="offers-list" className="overflow-hidden rounded-lg border border-line bg-surface">
+      <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">Offers for the same product in other stores, lowest price first</caption>
-        <thead className="font-mono text-[10.5px] uppercase tracking-[0.04em] text-slate">
-          <tr className="border-b border-hairline">
+        <thead className="text-xs text-quiet">
+          <tr className="border-b border-line">
             <th scope="col" className="px-4 py-2.5 font-normal">store</th>
             <th scope="col" className="px-4 py-2.5 font-normal">price</th>
             <th scope="col" className="hidden px-4 py-2.5 font-normal sm:table-cell">source</th>
@@ -33,22 +33,22 @@ export function OffersList({ offers }: { offers: Offer[] }) {
           {offers.map((o) => {
             const link = o.source === "sandbox" ? null : safeOfferUrl(o.url);
             return (
-              <tr key={`${o.domain}-${o.product_id}`} data-testid="offer-row" data-verified={o.verified} className="border-b border-hairline last:border-0">
+              <tr key={`${o.domain}-${o.product_id}`} data-testid="offer-row" data-verified={o.verified} className="border-b border-line last:border-0">
                 <td className="max-w-[220px] px-4 py-3">
-                  <p className="truncate text-frost">{o.store}</p>
-                  <p className="truncate font-mono text-[10.5px] text-slate">{o.domain}</p>
+                  <p className="truncate text-strong">{o.store}</p>
+                  <p className="truncate font-mono text-xs text-quiet">{o.domain}</p>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3">
-                  <span className={o.price_cents === min ? "text-frost" : "text-ash"}>{brl(o.price_cents)}</span>
-                  {o.price_cents === min && <span className="tag ml-2 border-frost text-frost">lowest</span>}
+                  <span className={o.price_cents === min ? "text-strong" : "text-copy"}>{brl(o.price_cents)}</span>
+                  {o.price_cents === min && <span className="tag ml-2 border-action text-action">Lowest</span>}
                 </td>
                 <td className="hidden px-4 py-3 sm:table-cell">
                   {o.source === "sandbox" ? (
-                    <span className="tag border-frost text-frost" title="Partner store: the agent can buy here">
+                    <span className="tag border-strong text-strong" title="Partner store: the agent can buy here">
                       partner · agent can buy
                     </span>
                   ) : o.verified ? (
-                    <span className="tag border-hairline-strong text-ash" title="Price read on the store itself">
+                    <span className="tag border-line-strong text-copy" title="Price read on the store itself">
                       verified
                     </span>
                   ) : (
@@ -65,7 +65,7 @@ export function OffersList({ offers }: { offers: Offer[] }) {
                       rel="noopener noreferrer nofollow"
                       referrerPolicy="no-referrer"
                       data-testid="offer-link"
-                      className="inline-flex items-center gap-1 text-[12px] text-ash underline-offset-4 hover:text-frost hover:underline"
+                      className="inline-flex items-center gap-1 text-xs text-copy underline-offset-4 hover:text-strong hover:underline"
                       aria-label={`Open offer on ${link.hostname} (new tab)`}
                     >
                       open <ExternalLink className="size-3" aria-hidden />

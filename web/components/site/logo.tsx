@@ -1,14 +1,22 @@
+/** A bag drawn with dots: the landing page figure in miniature. */
 export function Logo({ className = "" }: { className?: string }) {
+  const body = [
+    [5, 9], [8.5, 9], [12, 9], [15.5, 9], [19, 9],
+    [4.6, 12.7], [19.4, 12.7], [4.3, 16.4], [19.7, 16.4],
+    [4, 20], [8, 20], [12, 20], [16, 20], [20, 20],
+  ];
+  const handle = [[8.7, 5.4], [12, 3.6], [15.3, 5.4]];
   return (
     <span className={`flex items-center gap-2.5 ${className}`}>
-      <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
-        <rect x="0.5" y="0.5" width="23" height="23" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-        <path d="M6 18 12 5l6 13" fill="none" stroke="currentColor" strokeWidth="1.4" />
-        <rect x="10.5" y="13" width="3" height="3" fill="var(--lime)" />
+      <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
+        {body.map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.25" fill="var(--strong)" />
+        ))}
+        {handle.map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.25" fill="var(--action)" />
+        ))}
       </svg>
-      <span className="text-[15px] font-light tracking-[-0.02em] text-frost">
-        agentic<span className="text-slate">/buy</span>
-      </span>
+      <span className="font-heading text-lg font-medium tracking-[-0.01em] text-strong">Agentic Buy</span>
     </span>
   );
 }

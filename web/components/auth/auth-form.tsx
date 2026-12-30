@@ -12,7 +12,6 @@ type Mode = "login" | "register";
 
 const COPY = {
   login: {
-    eyebrow: "Sign in",
     title: "Welcome back.",
     sub: "Use your passkey: the private key never leaves your device and there is no password to leak.",
     passkey: "Sign in with passkey",
@@ -20,7 +19,6 @@ const COPY = {
     swap: ["No account yet?", "Create account", "/register"],
   },
   register: {
-    eyebrow: "Create account",
     title: "Your account, protected by a passkey.",
     sub: "Your passkey also signs every purchase. Without it, no virtual card is issued.",
     passkey: "Create with passkey",
@@ -102,28 +100,27 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <main className="wrap grid flex-1 gap-12 py-16 md:py-24 lg:grid-cols-12">
       <div className="lg:col-span-5">
-        <p className="eyebrow">{c.eyebrow}</p>
-        <h1 className="title mt-6 text-[clamp(2.5rem,5vw,4.25rem)]">{c.title}</h1>
-        <p className="mt-6 max-w-md text-[16px] leading-relaxed text-smoke">{c.sub}</p>
-        <ul className="mt-10 max-w-md divide-y divide-hairline border-y border-hairline text-[14px] text-ash">
-          <li className="flex gap-4 py-3">
-            <span className="font-mono text-[11px] text-slate">01</span> Passkey (WebAuthn), the default
+        <h1 className="title text-[clamp(2.25rem,4.2vw,3.5rem)]">{c.title}</h1>
+        <p className="mt-6 max-w-md text-base leading-relaxed text-soft">{c.sub}</p>
+        <ul className="mt-10 max-w-md divide-y divide-line border-y border-line text-sm text-copy">
+          <li className="py-3">
+            Passkey (WebAuthn), the default
           </li>
-          <li className="flex gap-4 py-3">
-            <span className="font-mono text-[11px] text-slate">02</span> Password as a fallback, stored with Argon2id
+          <li className="py-3">
+            Password as a fallback, stored with Argon2id
           </li>
-          <li className="flex gap-4 py-3">
-            <span className="font-mono text-[11px] text-slate">03</span> Session in an HttpOnly cookie · SameSite=Strict
+          <li className="py-3">
+            Session cookie that scripts can’t read
           </li>
         </ul>
-        {MOCK && <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.04em] text-slate">Offline demo: simulated passkey.</p>}
+        {MOCK && <p className="mt-6 text-xs text-quiet">Offline demo: simulated passkey.</p>}
       </div>
 
       <div className="lg:col-span-6 lg:col-start-7">
         <div className="panel p-6 md:p-10">
           <form onSubmit={onPasskey} noValidate aria-describedby={error ? errId : undefined}>
             <label htmlFor={`${id}-email`} className="label">
-              Email {mode === "login" && <span className="text-slate normal-case tracking-normal">(optional with a passkey)</span>}
+              Email {mode === "login" && <span className="text-quiet">(optional with a passkey)</span>}
             </label>
             <input
               id={`${id}-email`}
@@ -138,20 +135,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
               required={mode === "register"}
             />
             {!usePassword && (
-              <button type="submit" className="btn btn-lg btn-lime mt-6 w-full" disabled={!!busy || !canPasskey}>
+              <button type="submit" className="btn btn-lg btn-primary mt-6 w-full" disabled={!!busy || !canPasskey}>
                 {busy === "passkey" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Fingerprint className="size-4" aria-hidden />}
                 {busy === "passkey" ? "Waiting for your authenticator…" : c.passkey}
               </button>
             )}
             {!canPasskey && !usePassword && (
-              <p className="mt-3 text-[13px] text-smoke">This browser doesn’t support passkeys. Use a password below.</p>
+              <p className="mt-3 text-sm text-soft">This browser doesn’t support passkeys. Use a password below.</p>
             )}
           </form>
 
           <div className="my-8 flex items-center gap-4" aria-hidden>
-            <span className="h-px flex-1 bg-hairline" />
-            <span className="eyebrow">or</span>
-            <span className="h-px flex-1 bg-hairline" />
+            <span className="h-px flex-1 bg-line" />
+            <span className="meta">or</span>
+            <span className="h-px flex-1 bg-line" />
           </div>
 
           {!usePassword ? (
@@ -175,7 +172,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   maxLength={256}
                   required
                 />
-                {mode === "register" && <p className="mt-2 text-[12px] text-slate">At least 12 characters.</p>}
+                {mode === "register" && <p className="mt-2 text-xs text-quiet">At least 12 characters.</p>}
               </div>
               {mode === "register" && (
                 <div>
@@ -195,7 +192,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 </div>
               )}
               <div className="flex flex-wrap gap-3">
-                <button type="submit" className="btn btn-lg btn-frost flex-1" disabled={!!busy}>
+                <button type="submit" className="btn btn-lg btn-solid flex-1" disabled={!!busy}>
                   {busy === "password" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ArrowRight className="size-4" aria-hidden />}
                   {c.password}
                 </button>
@@ -204,7 +201,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 </button>
               </div>
               {mode === "register" && (
-                <p className="text-[13px] text-smoke">
+                <p className="text-sm text-soft">
                   With a password you’ll still need to add a passkey to approve purchases.
                 </p>
               )}
@@ -213,16 +210,16 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
           <div aria-live="assertive">
             {error && (
-              <p id={errId} role="alert" className="mt-6 border-l-2 border-danger pl-3 text-[14px] text-danger">
+              <p id={errId} role="alert" className="mt-6 border-l-2 border-danger pl-3 text-sm text-danger">
                 {error}
               </p>
             )}
           </div>
         </div>
 
-        <p className="mt-6 text-[14px] text-smoke">
+        <p className="mt-6 text-sm text-soft">
           {c.swap[0]}{" "}
-          <Link href={c.swap[2]} className="text-frost underline underline-offset-4 hover:text-ash">
+          <Link href={c.swap[2]} className="text-strong underline underline-offset-4 hover:text-copy">
             {c.swap[1]}
           </Link>
         </p>

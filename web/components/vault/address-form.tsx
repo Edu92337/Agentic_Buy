@@ -60,7 +60,7 @@ export function AddressForm({ onSaved, compact = false }: { onSaved: (a: MaskedA
     <div className={span}>
       <label htmlFor={`${id}-${k}`} className="label">
         {label}
-        {props.required === false ? <span className="text-slate"> · optional</span> : null}
+        {props.required === false ? <span className="text-quiet"> · optional</span> : null}
       </label>
       <input id={`${id}-${k}`} className="field" value={v[k] ?? ""} onChange={set(k)} required {...props} />
     </div>
@@ -95,18 +95,18 @@ export function AddressForm({ onSaved, compact = false }: { onSaved: (a: MaskedA
         { inputMode: "numeric", autoComplete: "off", placeholder: "000.000.000-00", maxLength: 14, required: false },
         "sm:col-span-6",
       )}
-      <p className="self-end text-[13px] text-slate sm:col-span-6">Some Brazilian stores need a CPF for the invoice. It is encrypted and never reaches the agent.</p>
+      <p className="self-end text-sm text-quiet sm:col-span-6">Some Brazilian stores need a CPF for the invoice. It is encrypted and never reaches the agent.</p>
 
       <div className="flex flex-col gap-4 sm:col-span-12 sm:flex-row sm:items-center">
-        <button type="submit" className="btn btn-lg btn-frost" disabled={busy}>
+        <button type="submit" className="btn btn-lg btn-solid" disabled={busy}>
           {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Lock className="size-4" aria-hidden />}
           {busy ? "Encrypting in the vault…" : "Save to vault"}
         </button>
-        <p className="text-[13px] text-smoke">Encrypted with AES-256-GCM. The agent only sees a vault://addr/… reference.</p>
+        <p className="text-sm text-soft">Encrypted with AES-256-GCM. The agent only sees a vault://addr/… reference.</p>
       </div>
       <div aria-live="assertive" className="sm:col-span-12">
         {error && (
-          <p id={`${id}-err`} role="alert" className="border-l-2 border-danger pl-3 text-[14px] text-danger">
+          <p id={`${id}-err`} role="alert" className="border-l-2 border-danger pl-3 text-sm text-danger">
             {error}
           </p>
         )}
@@ -119,10 +119,10 @@ export function MaskedAddressCard({ a }: { a: MaskedAddress }) {
   return (
     <div className="panel-flat p-4">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[15px] text-frost">{a.label}</span>
+        <span className="text-base text-strong">{a.label}</span>
       </div>
-      <p className="mt-2 font-mono text-[12px] text-ash">{a.masked}</p>
-      <p className="mt-1 break-all font-mono text-[11px] text-slate">{a.ref}</p>
+      <p className="mt-2 font-mono text-xs text-copy">{a.masked}</p>
+      <p className="mt-1 break-all font-mono text-xs text-quiet">{a.ref}</p>
     </div>
   );
 }
