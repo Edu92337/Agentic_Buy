@@ -79,6 +79,7 @@ def ui(pw_browser, web_url):
     assert r.ok, f"registro: {r.status} {r.text()[:200]}"
     res = page.evaluate(REGISTER_PASSKEY_JS)
     assert res == "ok", f"passkey: {res}"
+    h = {"X-CSRF-Token": next(c["value"] for c in ctx.cookies() if c["name"] == "ab_csrf")}
     assert req.post("/api/vault/addresses", data=canary_address(), headers=h).ok
     assert req.post("/api/vault/funding", data={"token": "tok_test_visa"}, headers=h).ok
     yield page

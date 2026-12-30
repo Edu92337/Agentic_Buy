@@ -68,4 +68,5 @@ def test_full_purchase_with_passkey(ui):
     page.goto("/orders")
     expect(page.get_by_text(re.compile(r"Órbita|Orbita|Lumen|Kairos", re.I)).first).to_be_visible(timeout=20_000)
     page.goto("/security")
+    page.get_by_role("button", name="Verify chain").click()
     expect(page.get_by_text(re.compile(r"(cadeia|chain).*(válida|valid|íntegra|intact)", re.I)).first).to_be_visible(timeout=20_000)
